@@ -293,6 +293,10 @@ with st.spinner(t("loading")):
 category = st.session_state.get("category") or "all"
 materials = st.session_state.get("materials") or []
 shown = filter_points(table, category, materials)
+if st.session_state.get("open_only") and not shown.empty:
+    # Only points open right now (Astana time), so both the nearest three and the map skip closed ones.
+    now = astana_now()
+    shown = shown[shown.apply(lambda point: open_status(point, now) == "open", axis=1)]
 
 panel, map_column = st.columns([1.15, 2.2], gap="medium")
 
@@ -316,6 +320,7 @@ with panel, st.container(border=True, height=MAP_HEIGHT):
         address = field.text_input(t("search"), placeholder=t("address_placeholder"), label_visibility="collapsed", key="address")
         searched = submit.form_submit_button("", icon=":material/search:", type="primary", help=t("search"), width="stretch")
     st.html(f'<div class="gr-tiny">{escape(t("attribution"))}</div>')
+    st.toggle(t("open_only"), value=False, key="open_only")
 
     if searched and address.strip():
         try:
