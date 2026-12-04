@@ -71,6 +71,24 @@ def geocode(address, lang):
     return float(results[0]["lat"]), float(results[0]["lon"])
 
 
+@st.cache_data(ttl=86400, show_spinner=False)
+def reverse_geocode(lat, lng, lang):
+    """Name the address at a spot on the map with OpenStreetMap Nominatim, e.g. "Kabanbay Batyr Avenue 62". Returns "" if it has none."""
+    response = requests.get(
+        "https://nominatim.openstreetmap.org/reverse",
+        params={"lat": lat, "lon": lng, "format": "json", "zoom": 18, "accept-language": lang},
+        headers={"User-Agent": "greenranger-insights (https://greenranger.kz)"},
+        timeout=15,
+    )
+    response.raise_for_status()
+    result = response.json()
+    address = result.get("address", {})
+    if address.get("road"):
+        return " ".join(part for part in (address["road"], address.get("house_number")) if part)
+    # No street (a park, a square): use the place's own name, or the first part of the full address.
+    return result.get("name") or result.get("display_name", "").split(",")[0]
+
+
 def filter_points(table, category, materials):
     """Keep the points of the chosen type that take at least one of the chosen materials."""
     keep = pd.Series(True, index=table.index)

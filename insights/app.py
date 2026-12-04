@@ -9,7 +9,7 @@ import streamlit as st
 from PIL import UnidentifiedImageError
 
 from classifier import asks_drink, classify, decide, materials_for, open_photo, threshold
-from data import astana_now, filter_points, geocode, load_locations, open_status, todays_hours
+from data import astana_now, filter_points, geocode, load_locations, open_status, reverse_geocode, todays_hours
 from geo import CITY_CENTER, directions_url, haversine_km
 from i18n import LANGUAGES, MATERIALS, current_language, format_distance, material_label, t
 from map_view import map_view
@@ -304,11 +304,16 @@ with panel, st.container(border=True, height=MAP_HEIGHT):
     title.html(f'<div class="gr-label">{escape(t("title"))}</div>')
     if st.session_state["origin"] and clear.button(t("clear"), type="tertiary", icon=":material/close:"):
         st.session_state["origin"] = None
+        st.session_state["next_address"] = ""
         st.rerun()
+
+    # A widget's value can only be changed before it is drawn, so a map click or "Clear" leaves the new text here.
+    if "next_address" in st.session_state:
+        st.session_state["address"] = st.session_state.pop("next_address")
 
     with st.form("search", border=False):
         field, submit = st.columns([5, 1], vertical_alignment="bottom", gap="small")
-        address = field.text_input(t("search"), placeholder=t("address_placeholder"), label_visibility="collapsed")
+        address = field.text_input(t("search"), placeholder=t("address_placeholder"), label_visibility="collapsed", key="address")
         searched = submit.form_submit_button("", icon=":material/search:", type="primary", help=t("search"), width="stretch")
     st.html(f'<div class="gr-tiny">{escape(t("attribution"))}</div>')
 
@@ -386,7 +391,13 @@ with map_column:
     ]
     result = map_view(points, origin, CITY_CENTER, lang, t("you_are_here"), MAP_HEIGHT, dark=dark)
 
-# A click on the map becomes the new start point.
+# A click on the map becomes the new start point, and the search field shows that spot's address instead of the old one.
 if result.click:
-    st.session_state["origin"] = (result.click["lat"], result.click["lng"])
+    lat, lng = result.click["lat"], result.click["lng"]
+    st.session_state["origin"] = (lat, lng)
+    try:
+        # Rounded to about 10 m so nearby clicks share the cached answer.
+        st.session_state["next_address"] = reverse_geocode(round(lat, 4), round(lng, 4), lang)
+    except requests.RequestException:
+        st.session_state["next_address"] = ""
     st.rerun()
