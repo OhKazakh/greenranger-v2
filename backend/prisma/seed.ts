@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import locations from './locations.json';
 
@@ -12,15 +12,24 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log('Seeding database...');
 
-  await prisma.location.deleteMany();
-  console.log('Cleared existing locations');
-
-  for (const loc of locations) {
-    // locations.json always carries a photos array (exported from prod)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data = { ...loc } as any;
-    await prisma.location.create({ data });
+  // Re-seeding replaces every point, so refuse if that would drop users' submissions.
+  const submitted = await prisma.location.count({
+    where: { submittedById: { not: null } },
+  });
+  if (submitted > 0) {
+    throw new Error(
+      `Not seeding: ${submitted} user-submitted points would be deleted`,
+    );
   }
+
+  // One transaction: a bad row leaves the old data in place.
+  await prisma.$transaction([
+    prisma.location.deleteMany(),
+    // locations.json always carries a photos array (exported from prod)
+    ...(locations as Prisma.LocationCreateInput[]).map((data) =>
+      prisma.location.create({ data }),
+    ),
+  ]);
 
   console.log(`Seeded ${locations.length} locations`);
 }

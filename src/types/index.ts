@@ -59,12 +59,6 @@ export interface User {
   role: "user" | "admin";
 }
 
-// Auth state stored in context
-export interface AuthState {
-  user: User | null;
-  isLoading: boolean;
-}
-
 // Submit form payload (new location suggestion)
 export interface SubmitLocationPayload {
   name: string;
@@ -75,23 +69,6 @@ export interface SubmitLocationPayload {
   description: string;
   phone?: string;
   website?: string;
-}
-
-export interface ApiResponse<T> {
-  data: T;
-  message?: string;
-}
-
-export interface ApiError {
-  statusCode: number;
-  message: string;
-}
-
-// Filter state (used on map + list pages)
-export interface FilterState {
-  materials: MaterialType[];       // empty = show all
-  category: LocationCategory | "all";
-  search: string;
 }
 
 // Review

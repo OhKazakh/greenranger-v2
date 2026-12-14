@@ -12,7 +12,9 @@ export class LocationsService {
     return this.prisma.location.findMany({
       where: {
         verified: true,
-        ...(filters?.category && { category: filters.category as any }),
+        ...((filters?.category === 'hub' || filters?.category === 'kiosk') && {
+          category: filters.category,
+        }),
         ...(filters?.materials?.length && {
           materials: { hasSome: filters.materials },
         }),
@@ -62,15 +64,19 @@ export class LocationsService {
     const loc = await this.prisma.location.findUnique({ where: { id } });
     if (!loc) throw new NotFoundException('Location not found');
     // Delete related reviews first to avoid FK constraint error
-    await this.prisma.review.deleteMany({ where: { locationId: id } });
-    return this.prisma.location.delete({ where: { id } });
+    // One transaction, so a failed delete doesn't leave the point without its reviews.
+    const [, deleted] = await this.prisma.$transaction([
+      this.prisma.review.deleteMany({ where: { locationId: id } }),
+      this.prisma.location.delete({ where: { id } }),
+    ]);
+    return deleted;
   }
 
   async suggest(dto: SuggestLocationDto, submittedById?: string) {
     // Generate a unique slug from the name
     const base = dto.name
       .toLowerCase()
-      .replace(/[^a-zа-яё0-9\s]/gi, '')
+      .replace(/[^\p{L}\p{N}\s]/gu, '') // any alphabet, Kazakh included
       .trim()
       .replace(/\s+/g, '-')
       .slice(0, 40);

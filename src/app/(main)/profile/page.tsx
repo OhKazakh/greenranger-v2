@@ -41,11 +41,13 @@ export default function ProfilePage() {
   const [data, setData] = useState<MyActivity | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"reviews" | "submissions">("reviews");
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) return;
     getMyActivity()
       .then(setData)
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, [isAuthenticated]);
 
@@ -105,6 +107,8 @@ export default function ProfilePage() {
 
       {loading ? (
         <p className="text-sm text-muted-foreground">{t("profile.loading")}</p>
+      ) : loadFailed ? (
+        <p className="text-sm text-destructive">{t("locations.loadError")}</p>
       ) : tab === "reviews" ? (
         data && data.reviews.length > 0 ? (
           <div className="space-y-3">

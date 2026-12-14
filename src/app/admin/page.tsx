@@ -366,8 +366,9 @@ export default function AdminPage() {
     setLoading(true);
     Promise.all([adminGetAllLocations(), adminGetUsers()])
       .then(([locs, usrs]) => { setLocations(locs); setUsers(usrs); })
+      .catch(() => toast.error(t("locations.loadError")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -380,11 +381,12 @@ export default function AdminPage() {
       await adminSetVerified(id, !current);
     } catch {
       // Revert on failure
+      toast.error(t("admin.saveFailed"));
       setLocations((prev) =>
         prev.map((l) => (l.id === id ? { ...l, verified: current } : l))
       );
     }
-  }, []);
+  }, [t]);
 
   const handleDelete = useCallback(async (id: string) => {
     if (!window.confirm(t("admin.confirmDelete"))) return;
@@ -393,9 +395,10 @@ export default function AdminPage() {
       await adminDeleteLocation(id);
     } catch {
       // Reload on failure
+      toast.error(t("admin.saveFailed"));
       load();
     }
-  }, [load]);
+  }, [load, t]);
 
   const hubs = locations.filter((l) => l.category === "hub").length;
   const kiosks = locations.filter((l) => l.category === "kiosk").length;

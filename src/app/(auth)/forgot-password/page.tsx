@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,11 +28,15 @@ export default function ForgotPasswordPage() {
   } = useForm({ resolver: zodResolver(schema) });
 
   const onSubmit = async ({ email }: { email: string }) => {
-    await apiFetch("/auth/forgot-password", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-    });
-    setSent(true);
+    try {
+      await apiFetch("/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      });
+      setSent(true);
+    } catch {
+      toast.error(t("auth.forgotError"));
+    }
   };
 
   if (sent) {

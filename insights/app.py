@@ -6,7 +6,7 @@ from html import escape
 
 import requests
 import streamlit as st
-from PIL import UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 
 from classifier import asks_drink, classify, decide, materials_for, open_photo, threshold
 from data import astana_now, filter_points, geocode, load_locations, open_status, reverse_geocode, todays_hours
@@ -186,7 +186,7 @@ def photo_section(origin):
         st.session_state["photo_applied"] = None
     try:
         ranked = classify_bytes(data)
-    except (UnidentifiedImageError, OSError):
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         st.warning(t("wit_read_failed"))
         return
 

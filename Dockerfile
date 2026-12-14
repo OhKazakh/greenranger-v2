@@ -15,4 +15,5 @@ EXPOSE 10000
 # Migrations are applied separately (`npx prisma migrate deploy`), not on boot:
 # running them here delays startup past the host's health-check window, and
 # re-running them on every container start doesn't scale past one instance.
+USER node
 CMD ["node", "dist/src/main"]

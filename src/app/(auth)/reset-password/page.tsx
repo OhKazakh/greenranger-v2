@@ -91,6 +91,7 @@ function ResetForm() {
           <Input
             id="password"
             type="password"
+            maxLength={72}
             {...register("password")}
             className={errors.password ? "border-destructive" : ""}
           />

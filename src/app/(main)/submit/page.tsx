@@ -271,6 +271,7 @@ export default function SubmitPage() {
           <Label htmlFor="name">{t("submit.nameLabel")}</Label>
           <Input
             id="name"
+            maxLength={120}
             placeholder={t("submit.namePlaceholder")}
             {...register("name")}
             className={errors.name ? "border-destructive" : ""}
@@ -283,6 +284,7 @@ export default function SubmitPage() {
           <Label htmlFor="address">{t("submit.addressLabel")}</Label>
           <Input
             id="address"
+            maxLength={300}
             placeholder={t("submit.addressPlaceholder")}
             {...register("address")}
             className={errors.address ? "border-destructive" : ""}
@@ -296,6 +298,7 @@ export default function SubmitPage() {
           <textarea
             id="description"
             rows={3}
+            maxLength={2000}
             placeholder={t("submit.descriptionPlaceholder")}
             {...register("description")}
             className={cn(
@@ -391,6 +394,7 @@ export default function SubmitPage() {
           <Input
             id="website"
             type="url"
+            maxLength={300}
             placeholder="https://"
             {...register("website")}
             className={errors.website ? "border-destructive" : ""}

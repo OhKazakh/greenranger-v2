@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   Req,
+  ParseBoolPipe,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { LocationsService } from './locations.service';
@@ -27,7 +28,8 @@ export class LocationsController {
     @Query('category') category?: string,
     @Query('materials') materials?: string,
   ) {
-    const materialList = materials ? materials.split(',') : undefined;
+    // A repeated ?materials= arrives as an array; String() turns it back into a list.
+    const materialList = materials ? String(materials).split(',') : undefined;
     return this.locations.findAll({ category, materials: materialList });
   }
 
@@ -36,8 +38,9 @@ export class LocationsController {
     return this.locations.findBySlug(slug);
   }
 
+  // Admin only: this can publish a point directly. Everyone else uses /suggest.
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AdminGuard)
   create(@Body() dto: CreateLocationDto, @Req() req: Request) {
     const user = (req as any).user as { id: string } | undefined;
     return this.locations.create(dto, user?.id);
@@ -58,7 +61,10 @@ export class LocationsController {
 
   @Patch(':id/verify')
   @UseGuards(AdminGuard)
-  verify(@Param('id') id: string, @Body('verified') verified: boolean) {
+  verify(
+    @Param('id') id: string,
+    @Body('verified', ParseBoolPipe) verified: boolean,
+  ) {
     return this.locations.setVerified(id, verified);
   }
 

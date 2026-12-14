@@ -135,6 +135,7 @@
     "resetDoneTitle": "Password changed",
     "resetDoneMessage": "You can now log in with your new password.",
     "resetInvalidLink": "Invalid link. Request a new reset.",
+    "forgotError": "Couldn't send the link. Try again.",
     "resetError": "Link is invalid or expired. Request a new reset.",
     "resetRequestAgain": "Request again",
     "passwordMin": "At least 8 characters",

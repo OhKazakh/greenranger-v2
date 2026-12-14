@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -41,16 +41,32 @@ export default function LocationDetailPage() {
   const [location, setLocation] = useState<Location | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [photosOpen, setPhotosOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
-  useEffect(() => {
+  const load = useCallback(() => {
     if (!params.slug) return;
     setIsLoading(true);
+    setLoadFailed(false);
     getLocationBySlug(params.slug)
       .then(setLocation)
+      .catch(() => setLoadFailed(true))
       .finally(() => setIsLoading(false));
   }, [params.slug]);
 
+  useEffect(() => { load(); }, [load]);
+
   if (isLoading) return <DetailSkeleton />;
+
+  if (loadFailed) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+        <p className="text-muted-foreground mb-3">{t("locations.loadError")}</p>
+        <button onClick={load} className="text-sm text-accent hover:underline font-medium">
+          {t("common.retry")}
+        </button>
+      </div>
+    );
+  }
 
   if (!location) {
     return (

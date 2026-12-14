@@ -2,7 +2,6 @@ import type {
   Location,
   SubmitLocationPayload,
   User,
-  FilterState,
   Review,
   ReviewsResponse,
 } from "@/types";
@@ -38,7 +37,7 @@ export async function apiFetch<T>(
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body?.message ?? `HTTP ${res.status}`);
+    throw Object.assign(new Error(body?.message ?? `HTTP ${res.status}`), { status: res.status });
   }
 
   return res.json() as Promise<T>;
@@ -68,24 +67,19 @@ function toLocation(r: any): Location {
   };
 }
 
-export async function getLocations(filter?: Partial<FilterState>): Promise<Location[]> {
-  const params = new URLSearchParams();
-  if (filter?.materials?.length) params.set("materials", filter.materials.join(","));
-  if (filter?.category && filter.category !== "all") params.set("category", filter.category);
-  if (filter?.search) params.set("search", filter.search);
-
-  const raw = await apiFetch<unknown[]>(`/locations?${params.toString()}`);
+export async function getLocations(): Promise<Location[]> {
+  const raw = await apiFetch<unknown[]>("/locations");
   return raw.map(toLocation);
 }
 
+// null = no such point. Any other failure throws, so the page can offer a retry.
 export async function getLocationBySlug(slug: string): Promise<Location | null> {
-  const raw = await apiFetch<unknown>(`/locations/${slug}`);
-  return toLocation(raw);
-}
-
-export async function getLocationById(id: string): Promise<Location | null> {
-  const raw = await apiFetch<unknown>(`/locations/id/${id}`);
-  return toLocation(raw);
+  try {
+    return toLocation(await apiFetch<unknown>(`/locations/${slug}`));
+  } catch (err) {
+    if ((err as { status?: number }).status === 404) return null;
+    throw err;
+  }
 }
 
 export async function submitLocation(payload: SubmitLocationPayload): Promise<void> {

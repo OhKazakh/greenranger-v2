@@ -118,20 +118,21 @@ export default function MapContainer() {
   }, [mapInstance, resolvedTheme]);
 
   // If ?focus=<slug> is in the URL, pan to that location and open its panel
-  // once both the map SDK and data are ready.
+  // once both the map and the data are ready. Only once per slug: the URL also
+  // changes with every filter, which must not reopen a closed panel.
+  const focusedSlug = useRef<string | null>(null);
   useEffect(() => {
     const slug = searchParams.get("focus");
-    if (!slug || !isLoaded || isLoadingData || locations.length === 0) return;
+    if (!slug || !mapInstance || focusedSlug.current === slug) return;
 
     const target = locations.find((l) => l.slug === slug);
     if (!target) return;
 
+    focusedSlug.current = slug;
     setSelectedLocation(target);
-    if (mapRef.current) {
-      mapRef.current.panTo({ lat: target.position.lat, lng: target.position.lng });
-      mapRef.current.setZoom(16);
-    }
-  }, [searchParams, isLoaded, isLoadingData, locations]);
+    mapInstance.panTo({ lat: target.position.lat, lng: target.position.lng });
+    mapInstance.setZoom(16);
+  }, [searchParams, mapInstance, locations]);
 
   const filtered = useMemo(() => {
     return locations.filter((loc) => {

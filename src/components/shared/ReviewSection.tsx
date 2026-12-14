@@ -20,20 +20,41 @@ function StarRating({
 }) {
   const [hovered, setHovered] = useState(0);
   return (
-    <div className="flex gap-0.5">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          width={size}
-          height={size}
-          className={`transition-colors ${readonly ? "cursor-default" : "cursor-pointer"}`}
-          fill={(readonly ? star <= value : star <= (hovered || value)) ? "var(--teal)" : "transparent"}
-          stroke={(readonly ? star <= value : star <= (hovered || value)) ? "var(--teal)" : "currentColor"}
-          onMouseEnter={() => !readonly && setHovered(star)}
-          onMouseLeave={() => !readonly && setHovered(0)}
-          onClick={() => !readonly && onChange?.(star)}
-        />
-      ))}
+    <div
+      className="flex gap-0.5"
+      role={readonly ? "img" : "group"}
+      aria-label={readonly ? `${value}/5` : undefined}
+    >
+      {[1, 2, 3, 4, 5].map((star) => {
+        const filled = star <= (readonly ? value : hovered || value);
+        const icon = (
+          <Star
+            key={star}
+            width={size}
+            height={size}
+            aria-hidden="true"
+            className="transition-colors"
+            fill={filled ? "var(--teal)" : "transparent"}
+            stroke={filled ? "var(--teal)" : "currentColor"}
+          />
+        );
+        if (readonly) return icon;
+        // Real buttons, so a rating can be picked with the keyboard.
+        return (
+          <button
+            key={star}
+            type="button"
+            aria-label={`${star}/5`}
+            aria-pressed={star === value}
+            className="cursor-pointer rounded-sm"
+            onMouseEnter={() => setHovered(star)}
+            onMouseLeave={() => setHovered(0)}
+            onClick={() => onChange?.(star)}
+          >
+            {icon}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -67,12 +88,14 @@ export function ReviewSection({ slug }: { slug: string }) {
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const myReview = data?.reviews.find((r) => r.user.id === user?.id) ?? null;
 
   useEffect(() => {
     getReviews(slug)
       .then(setData)
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -96,10 +119,13 @@ export function ReviewSection({ slug }: { slug: string }) {
 
   async function handleDelete() {
     setSubmitting(true);
+    setError(null);
     try {
       await deleteReview(slug);
       const fresh = await getReviews(slug);
       setData(fresh);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t("reviews.errorSubmit"));
     } finally {
       setSubmitting(false);
     }
@@ -129,6 +155,7 @@ export function ReviewSection({ slug }: { slug: string }) {
             onChange={(e) => setComment(e.target.value)}
             placeholder={t("reviews.placeholder")}
             rows={2}
+            maxLength={2000}
             className="w-full text-sm bg-background border border-border rounded-lg px-3 py-2 resize-none focus:outline-none focus:ring-1 focus:ring-accent"
           />
           {error && <p className="text-xs text-destructive">{error}</p>}
@@ -157,6 +184,7 @@ export function ReviewSection({ slug }: { slug: string }) {
             </button>
           </div>
           <ReviewCard review={myReview} />
+          {error && <p className="text-xs text-destructive">{error}</p>}
         </div>
       )}
 
@@ -169,6 +197,8 @@ export function ReviewSection({ slug }: { slug: string }) {
 
       {loading ? (
         <p className="text-sm text-muted-foreground">{t("reviews.loading")}</p>
+      ) : loadFailed ? (
+        <p className="text-sm text-destructive">{t("locations.loadError")}</p>
       ) : data && data.reviews.filter((r) => r.user.id !== user?.id).length > 0 ? (
         <div className="divide-y divide-border">
           {data.reviews

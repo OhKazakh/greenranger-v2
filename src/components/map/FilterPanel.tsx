@@ -11,7 +11,6 @@ interface FilterPanelProps {
   selectedCategory: LocationCategory | "all";
   onMaterialsChange: (materials: MaterialType[]) => void;
   onCategoryChange: (category: LocationCategory | "all") => void;
-  locationCounts?: Partial<Record<MaterialType, number>>;
 }
 
 export function FilterPanel({
@@ -19,7 +18,6 @@ export function FilterPanel({
   selectedCategory,
   onMaterialsChange,
   onCategoryChange,
-  locationCounts,
 }: FilterPanelProps) {
   const { t, lang } = useLang();
 
@@ -104,7 +102,6 @@ export function FilterPanel({
           {ALL_MATERIALS.map((m) => {
             const meta = MATERIALS[m];
             const isActive = selectedMaterials.includes(m) || noneSelected;
-            const count = locationCounts?.[m];
             return (
               <button
                 key={m}
@@ -127,11 +124,6 @@ export function FilterPanel({
                   <MaterialIcon material={m} size={15} />
                 </span>
                 <span className="truncate flex-1">{meta.label[lang]}</span>
-                {count !== undefined && (
-                  <span className="font-mono text-[11px] text-muted-foreground ml-auto">
-                    {count}
-                  </span>
-                )}
               </button>
             );
           })}

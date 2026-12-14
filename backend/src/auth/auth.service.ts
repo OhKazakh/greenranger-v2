@@ -3,6 +3,8 @@ import {
   ConflictException,
   UnauthorizedException,
   BadRequestException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -11,9 +13,16 @@ import { Resend } from 'resend';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { AttemptLimiter } from './attempt-limiter';
+
+const WINDOW_MS = 15 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
+  // Per email, not per IP: behind the host's proxy the IP isn't trustworthy.
+  private logins = new AttemptLimiter(10, WINDOW_MS);
+  private resetMails = new AttemptLimiter(3, WINDOW_MS);
+
   constructor(
     private prisma: PrismaService,
     private jwt: JwtService,
@@ -35,6 +44,14 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
+    const key = dto.email.toLowerCase();
+    if (!this.logins.allow(key)) {
+      throw new HttpException(
+        'Too many attempts, try again later',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -43,11 +60,17 @@ export class AuthService {
     const valid = await bcrypt.compare(dto.password, user.password);
     if (!valid) throw new UnauthorizedException('Invalid credentials');
 
+    this.logins.reset(key);
     const { password: _, ...safe } = user;
     return { user: { ...safe, role: safe.role.toLowerCase() }, token: this.signToken(user.id, user.email) };
   }
 
   async forgotPassword(email: string) {
+    // Same answer as below, so hitting the limit reveals nothing about the account.
+    if (!this.resetMails.allow(email.toLowerCase())) {
+      return { message: 'If this email exists, a reset link has been sent.' };
+    }
+
     const user = await this.prisma.user.findUnique({ where: { email } });
     // Always return success to not leak whether email exists
     if (!user) return { message: 'If this email exists, a reset link has been sent.' };
@@ -114,15 +137,21 @@ export class AuthService {
 
     const hashed = await bcrypt.hash(newPassword, 12);
 
-    await this.prisma.user.update({
-      where: { id: record.userId },
-      data: { password: hashed },
+    const user = await this.prisma.$transaction(async (tx) => {
+      // Claim the token first: two requests with the same link can't both pass.
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: { id: record.id, used: false },
+        data: { used: true },
+      });
+      if (claimed.count === 0) {
+        throw new BadRequestException('Invalid or expired reset token');
+      }
+      return tx.user.update({
+        where: { id: record.userId },
+        data: { password: hashed },
+      });
     });
-
-    await this.prisma.passwordResetToken.update({
-      where: { id: record.id },
-      data: { used: true },
-    });
+    this.logins.reset(user.email.toLowerCase());
 
     return { message: 'Password updated successfully' };
   }
