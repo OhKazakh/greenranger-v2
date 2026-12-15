@@ -58,9 +58,9 @@ export function LocationCard({ location, compact = false, distanceKm = null }: L
         </div>
 
         {/* Name */}
-        <h3 className="heading text-base font-bold text-foreground leading-tight mb-1 group-hover:text-accent transition-colors">
+        <h2 className="heading text-base font-bold text-foreground leading-tight mb-1 group-hover:text-accent transition-colors">
           {location.name[lang]}
-        </h3>
+        </h2>
 
         {/* Address */}
         <p className="flex items-start gap-1 text-xs text-muted-foreground mb-3">

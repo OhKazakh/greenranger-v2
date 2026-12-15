@@ -68,6 +68,14 @@ export default function LocationsPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Escape closes the mobile filter sheet.
+  useEffect(() => {
+    if (!mobileFilterOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileFilterOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileFilterOpen]);
+
   // "Near me": toggle off if already active, otherwise geolocate
   const handleNearMe = () => {
     if (userPos) { setUserPos(null); return; }
@@ -151,6 +159,7 @@ export default function LocationsPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <Input
                 placeholder={t("locations.search")}
+                aria-label={t("locations.search")}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setShowSuggestions(true); }}
                 onFocus={() => setShowSuggestions(true)}
@@ -217,7 +226,8 @@ export default function LocationsPage() {
                   : "bg-background border-border text-muted-foreground hover:text-foreground",
                 locating && "opacity-60"
               )}
-              title={t("locations.nearMe")}
+              aria-label={t("locations.nearMe")}
+              aria-pressed={!!userPos}
             >
               <Navigation className={cn("w-4 h-4", locating && "animate-pulse")} />
               <span className="hidden sm:inline">{t("locations.nearMe")}</span>
@@ -225,6 +235,8 @@ export default function LocationsPage() {
             {/* Mobile filter button */}
             <button
               onClick={() => setMobileFilterOpen(true)}
+              aria-label={t("map.filtersTitle")}
+              aria-expanded={mobileFilterOpen}
               className={cn(
                 "md:hidden flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-sm font-medium shrink-0 transition-colors",
                 activeFilterCount > 0
@@ -283,8 +295,12 @@ export default function LocationsPage() {
           />
           <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl border-t border-border max-h-[80vh] overflow-y-auto slide-up">
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
-              <h3 className="heading text-sm font-bold">{t("map.filtersTitle")}</h3>
-              <button onClick={() => setMobileFilterOpen(false)}>
+              <h2 className="heading text-sm font-bold">{t("map.filtersTitle")}</h2>
+              <button
+                onClick={() => setMobileFilterOpen(false)}
+                aria-label={t("common.close")}
+                className="flex items-center justify-center w-11 h-11 -m-2"
+              >
                 <X className="w-4 h-4 text-muted-foreground" />
               </button>
             </div>

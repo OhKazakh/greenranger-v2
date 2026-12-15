@@ -108,6 +108,14 @@ export default function MapContainer() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  // Escape closes the mobile filter sheet.
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFilterOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [filterOpen]);
+
   // next-themes resolves the theme only after hydration, so the map can be
   // created with the wrong style. Re-apply styles whenever the theme (or the
   // map instance) changes — the options prop alone doesn't cover this race.
@@ -297,11 +305,12 @@ export default function MapContainer() {
 
   return (
     <div className="relative w-full h-full flex">
+      <h1 className="sr-only md:hidden">{t("map.title")}</h1>
       <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-border bg-background overflow-y-auto scroll-clean">
         <div className="p-4">
-          <h2 className="heading text-sm font-bold text-foreground mb-4">
+          <h1 className="heading text-sm font-bold text-foreground mb-4">
             {t("map.title")}
-          </h2>
+          </h1>
           {whatIsThis}
           <div className="border-t border-border my-4" />
           {nearestPanel}
@@ -394,6 +403,7 @@ export default function MapContainer() {
                       key={loc.id}
                       position={{ lat: loc.position.lat, lng: loc.position.lng }}
                       clusterer={clusterer}
+                      title={loc.name[lang]}
                       icon={{
                         url: pinIconUrl(loc.category, { dark: resolvedTheme === "dark", emphasized }),
                         scaledSize: new google.maps.Size(size.width, size.height),
@@ -490,6 +500,7 @@ export default function MapContainer() {
 
         <button
           onClick={() => setFilterOpen(!filterOpen)}
+          aria-expanded={filterOpen}
           className={cn(
             "md:hidden absolute top-4 left-4 z-10",
             "flex items-center gap-2 px-3.5 min-h-11 rounded-xl shadow-lg",
@@ -526,10 +537,14 @@ export default function MapContainer() {
             />
             <div className="md:hidden absolute bottom-0 left-0 right-0 z-20 bg-background rounded-t-2xl border-t border-border max-h-[70vh] overflow-y-auto slide-up">
               <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                <h3 className="heading text-sm font-bold">
+                <h2 className="heading text-sm font-bold">
                   {t("map.searchAndFilters")}
-                </h3>
-                <button onClick={() => setFilterOpen(false)}>
+                </h2>
+                <button
+                  onClick={() => setFilterOpen(false)}
+                  aria-label={t("common.close")}
+                  className="flex items-center justify-center w-11 h-11 -m-2"
+                >
                   <X className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>

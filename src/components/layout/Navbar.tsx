@@ -42,6 +42,7 @@ export function Navbar() {
       <Link
         href={href}
         onClick={onClick}
+        aria-current={isActive ? "page" : undefined}
         className={cn(
           "text-sm font-medium transition-colors duration-150",
           isActive
@@ -57,7 +58,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-        <Link href="/map" className="flex items-center gap-2 shrink-0">
+        <Link href="/map" aria-label="GreenRanger" className="flex items-center gap-2 shrink-0">
           <div
             className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
             style={{ background: "var(--forest)" }}

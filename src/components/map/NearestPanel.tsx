@@ -90,7 +90,7 @@ export function NearestPanel({
           type="submit"
           disabled={searching}
           aria-label={t("nearest.search")}
-          className="absolute right-1 top-1/2 -translate-y-1/2 p-1 rounded text-muted-foreground hover:text-foreground disabled:opacity-50"
+          className="absolute right-1 top-1/2 -translate-y-1/2 p-1.5 rounded text-muted-foreground hover:text-foreground disabled:opacity-50"
         >
           <Search className={cn("w-3.5 h-3.5", searching && "animate-pulse")} />
         </button>

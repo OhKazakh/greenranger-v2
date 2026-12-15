@@ -53,6 +53,7 @@ export function FilterPanel({
             <button
               key={value}
               onClick={() => onCategoryChange(value)}
+              aria-pressed={selectedCategory === value}
               className={cn(
                 "text-left text-[12.5px] px-2.5 py-1.5 rounded-lg transition-colors duration-150 font-medium",
                 selectedCategory === value
@@ -105,6 +106,7 @@ export function FilterPanel({
             return (
               <button
                 key={m}
+                aria-pressed={selectedMaterials.includes(m)}
                 onClick={() => {
                   if (noneSelected) {
                     onMaterialsChange([m]);
