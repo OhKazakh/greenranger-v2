@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
+import { passwordRule } from "@/lib/password";
 import { useLang } from "@/context/LangContext";
 import Link from "next/link";
 
@@ -22,7 +23,7 @@ function ResetForm() {
   const [error, setError] = useState("");
 
   const schema = z.object({
-    password: z.string().min(8, t("auth.passwordMin")),
+    password: passwordRule(t("auth.passwordMin")),
     confirm: z.string(),
   }).refine((d) => d.password === d.confirm, {
     message: t("auth.passwordMismatch"),

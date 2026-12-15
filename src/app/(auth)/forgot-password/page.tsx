@@ -14,7 +14,7 @@ import { apiFetch } from "@/lib/api";
 import { useLang } from "@/context/LangContext";
 
 export default function ForgotPasswordPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [sent, setSent] = useState(false);
 
   const schema = z.object({
@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
     try {
       await apiFetch("/auth/forgot-password", {
         method: "POST",
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, lang }),
       });
       setSent(true);
     } catch {

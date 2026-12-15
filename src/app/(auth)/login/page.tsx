@@ -15,7 +15,7 @@ import { login } from "@/lib/api";
 
 const loginSchema = z.object({
   email: z.string().email("auth.errors.invalidEmail"),
-  password: z.string().min(6, "auth.errors.passwordTooShort"),
+  password: z.string().min(8, "auth.errors.passwordTooShort"),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;

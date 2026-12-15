@@ -13,9 +13,38 @@ import { Resend } from 'resend';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { EmailLang } from './dto/password.dto';
 import { AttemptLimiter } from './attempt-limiter';
 
 const WINDOW_MS = 15 * 60 * 1000;
+
+const RESET_EMAIL: Record<
+  EmailLang,
+  { subject: string; intro: string; button: string; footer: string }
+> = {
+  ru: {
+    subject: 'сброс пароля',
+    intro: 'Вы запросили сброс пароля для вашего аккаунта GreenRanger.',
+    button: 'Сбросить пароль',
+    footer:
+      'Ссылка действительна 1 час.<br>Если вы не запрашивали сброс — просто проигнорируйте это письмо.',
+  },
+  en: {
+    subject: 'password reset',
+    intro: 'You asked to reset the password for your GreenRanger account.',
+    button: 'Reset password',
+    footer:
+      'The link is valid for 1 hour.<br>If you did not ask for this, just ignore this email.',
+  },
+  kk: {
+    subject: 'құпия сөзді қалпына келтіру',
+    intro:
+      'Сіз GreenRanger аккаунтыңыздың құпия сөзін қалпына келтіруді сұрадыңыз.',
+    button: 'Құпия сөзді қалпына келтіру',
+    footer:
+      'Сілтеме 1 сағат бойы жарамды.<br>Егер сіз сұрамаған болсаңыз, бұл хатты елемей-ақ қойыңыз.',
+  },
+};
 
 @Injectable()
 export class AuthService {
@@ -40,7 +69,10 @@ export class AuthService {
       select: { id: true, email: true, name: true, role: true },
     });
 
-    return { user: { ...user, role: user.role.toLowerCase() }, token: this.signToken(user.id, user.email) };
+    return {
+      user: { ...user, role: user.role.toLowerCase() },
+      token: this.signToken(user.id, user.email),
+    };
   }
 
   async login(dto: LoginDto) {
@@ -62,10 +94,13 @@ export class AuthService {
 
     this.logins.reset(key);
     const { password: _, ...safe } = user;
-    return { user: { ...safe, role: safe.role.toLowerCase() }, token: this.signToken(user.id, user.email) };
+    return {
+      user: { ...safe, role: safe.role.toLowerCase() },
+      token: this.signToken(user.id, user.email),
+    };
   }
 
-  async forgotPassword(email: string) {
+  async forgotPassword(email: string, lang: EmailLang = 'ru') {
     // Same answer as below, so hitting the limit reveals nothing about the account.
     if (!this.resetMails.allow(email.toLowerCase())) {
       return { message: 'If this email exists, a reset link has been sent.' };
@@ -73,7 +108,8 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({ where: { email } });
     // Always return success to not leak whether email exists
-    if (!user) return { message: 'If this email exists, a reset link has been sent.' };
+    if (!user)
+      return { message: 'If this email exists, a reset link has been sent.' };
 
     // Expire any existing tokens for this user
     await this.prisma.passwordResetToken.updateMany({
@@ -88,16 +124,19 @@ export class AuthService {
       data: { token, userId: user.id, expiresAt },
     });
 
-    const frontendUrl = process.env.FRONTEND_URL?.split(',')[0] ?? 'https://greenranger.kz';
+    const frontendUrl =
+      process.env.FRONTEND_URL?.split(',')[0] ?? 'https://greenranger.kz';
     const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
 
+    const text = RESET_EMAIL[lang];
     const resend = new Resend(process.env.RESEND_API_KEY);
     // Use verified sender — fall back to Resend's onboarding address until domain is verified
-    const from = process.env.RESEND_FROM ?? 'GreenRanger — Astana <onboarding@resend.dev>';
+    const from =
+      process.env.RESEND_FROM ?? 'GreenRanger — Astana <onboarding@resend.dev>';
     const { error } = await resend.emails.send({
       from,
       to: email,
-      subject: 'GreenRanger — Astana: сброс пароля',
+      subject: `GreenRanger — Astana: ${text.subject}`,
       html: `
         <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#ffffff">
           <!-- Logo -->
@@ -110,13 +149,13 @@ export class AuthService {
             </div>
             <span style="font-weight:700;font-size:17px;color:#1a2e1a;letter-spacing:-0.3px">GreenRanger — Astana</span>
           </div>
-          <h2 style="color:#1a2e1a;margin:0 0 8px;font-size:20px">Сброс пароля</h2>
-          <p style="color:#555;margin-bottom:24px;line-height:1.6">Вы запросили сброс пароля для вашего аккаунта GreenRanger.</p>
+          <h2 style="color:#1a2e1a;margin:0 0 8px;font-size:20px">${text.subject}</h2>
+          <p style="color:#555;margin-bottom:24px;line-height:1.6">${text.intro}</p>
           <a href="${resetUrl}"
              style="display:inline-block;background:#2ec4b6;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px">
-            Сбросить пароль
+            ${text.button}
           </a>
-          <p style="color:#aaa;font-size:12px;margin-top:28px;line-height:1.6">Ссылка действительна 1 час.<br>Если вы не запрашивали сброс — просто проигнорируйте это письмо.</p>
+          <p style="color:#aaa;font-size:12px;margin-top:28px;line-height:1.6">${text.footer}</p>
         </div>
       `,
     });
@@ -129,7 +168,9 @@ export class AuthService {
   }
 
   async resetPassword(token: string, newPassword: string) {
-    const record = await this.prisma.passwordResetToken.findUnique({ where: { token } });
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { token },
+    });
 
     if (!record || record.used || record.expiresAt < new Date()) {
       throw new BadRequestException('Invalid or expired reset token');

@@ -64,7 +64,7 @@ export class AuthController {
   @Post('forgot-password')
   @HttpCode(200)
   forgotPassword(@Body() dto: ForgotPasswordDto) {
-    return this.auth.forgotPassword(dto.email);
+    return this.auth.forgotPassword(dto.email, dto.lang);
   }
 
   @Post('reset-password')

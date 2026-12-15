@@ -12,11 +12,12 @@ import { Label } from "@/components/ui/label";
 import { useLang, type TKey } from "@/context/LangContext";
 import { useAuth } from "@/context/AuthContext";
 import { register as apiRegister } from "@/lib/api";
+import { passwordRule } from "@/lib/password";
 
 const registerSchema = z.object({
   name: z.string().min(2, "auth.errors.nameRequired"),
   email: z.string().email("auth.errors.invalidEmail"),
-  password: z.string().min(6, "auth.errors.passwordTooShort"),
+  password: passwordRule("auth.passwordMin"),
 });
 
 type RegisterValues = z.infer<typeof registerSchema>;
