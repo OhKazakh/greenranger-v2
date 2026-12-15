@@ -43,17 +43,29 @@ export default function LocationDetailPage() {
   const [photosOpen, setPhotosOpen] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
 
-  const load = useCallback(() => {
-    if (!params.slug) return;
+  // A different slug starts a fresh load (state reset during render, not in an effect).
+  const [loadedSlug, setLoadedSlug] = useState(params.slug);
+  if (loadedSlug !== params.slug) {
+    setLoadedSlug(params.slug);
     setIsLoading(true);
     setLoadFailed(false);
+  }
+
+  const fetchLocation = useCallback(() => {
+    if (!params.slug) return;
     getLocationBySlug(params.slug)
       .then(setLocation)
       .catch(() => setLoadFailed(true))
       .finally(() => setIsLoading(false));
   }, [params.slug]);
 
-  useEffect(() => { load(); }, [load]);
+  const load = () => {
+    setIsLoading(true);
+    setLoadFailed(false);
+    fetchLocation();
+  };
+
+  useEffect(() => { fetchLocation(); }, [fetchLocation]);
 
   if (isLoading) return <DetailSkeleton />;
 

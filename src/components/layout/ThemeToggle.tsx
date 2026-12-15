@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,10 +11,9 @@ import { useLang } from "@/context/LangContext";
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const { t } = useLang();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   // The server can't know the visitor's appearance, so render a stable placeholder until mounted.
-  useEffect(() => setMounted(true), []);
 
   const size = "h-11 w-11 md:h-8 md:w-8";
 

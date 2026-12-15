@@ -187,13 +187,10 @@ export default function SubmitPage() {
     handleSubmit,
     control,
     formState: { errors, isSubmitting },
-    watch,
   } = useForm<SubmitFormValues>({
     resolver: zodResolver(submitSchema),
     defaultValues: { materials: [] },
   });
-
-  const selectedMaterials = watch("materials");
 
   const onSubmit = async (values: SubmitFormValues) => {
     if (!pinPos) {

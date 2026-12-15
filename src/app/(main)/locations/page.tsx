@@ -58,16 +58,21 @@ export default function LocationsPage() {
   const [locating, setLocating] = useState(false);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const load = useCallback(() => {
-    setIsLoading(true);
-    setLoadError(false);
+  // State starts as "loading", so the first fetch sets nothing synchronously.
+  const fetchLocations = useCallback(() => {
     getLocations()
       .then(setLocations)
       .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false));
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  const load = () => {
+    setIsLoading(true);
+    setLoadError(false);
+    fetchLocations();
+  };
+
+  useEffect(() => { fetchLocations(); }, [fetchLocations]);
 
   // Mobile filter sheet: trap focus, close on Escape, give focus back to its opener.
   const sheetRef = useRef<HTMLDivElement>(null);

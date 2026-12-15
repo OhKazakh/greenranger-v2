@@ -362,15 +362,19 @@ export default function AdminPage() {
     }
   }, [user, authLoading, router]);
 
-  const load = useCallback(() => {
-    setLoading(true);
+  const fetchAll = useCallback(() => {
     Promise.all([adminGetAllLocations(), adminGetUsers()])
       .then(([locs, usrs]) => { setLocations(locs); setUsers(usrs); })
       .catch(() => toast.error(t("locations.loadError")))
       .finally(() => setLoading(false));
   }, [t]);
 
-  useEffect(() => { load(); }, [load]);
+  const load = useCallback(() => {
+    setLoading(true);
+    fetchAll();
+  }, [fetchAll]);
+
+  useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const handleToggleVerify = useCallback(async (id: string, current: boolean) => {
     // Optimistic update

@@ -30,25 +30,16 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
   //  internal:  shown=A      →   shown=A,exit=true  → shown=null
   //
   const [shown, setShown] = useState<Location | null>(location);
-  const [isExiting, setIsExiting] = useState(false);
+
+  // Opening / switching → show immediately (and any pending exit is cancelled below)
+  if (location && location !== shown) setShown(location);
+  // location is null but a copy is still shown → the exit animation is running
+  const isExiting = !location && !!shown;
 
   useEffect(() => {
-    if (location) {
-      // Opening / switching → show immediately, cancel any exit
-      setShown(location);
-      setIsExiting(false);
-      return;
-    }
-    // location became null → start exit animation
-    if (shown) {
-      setIsExiting(true);
-      const timer = setTimeout(() => {
-        setShown(null);
-        setIsExiting(false);
-      }, EXIT_DURATION_MS);
-      return () => clearTimeout(timer);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (location) return;
+    const timer = setTimeout(() => setShown(null), EXIT_DURATION_MS);
+    return () => clearTimeout(timer);
   }, [location]);
 
   // Wrapped close — kicks off the exit animation by telling the parent

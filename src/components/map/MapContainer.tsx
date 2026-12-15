@@ -98,16 +98,21 @@ export default function MapContainer() {
   const initialCenter = useMemo(() => ({ lat: ASTANA_CENTER.lat, lng: ASTANA_CENTER.lng }), []);
 
   // Fetch once on mount (retryable on failure)
-  const loadData = useCallback(() => {
-    setIsLoadingData(true);
-    setLoadFailed(false);
+  // State starts as "loading", so the first fetch sets nothing synchronously.
+  const fetchData = useCallback(() => {
     getLocations()
       .then(setLocations)
       .catch(() => setLoadFailed(true))
       .finally(() => setIsLoadingData(false));
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  const loadData = () => {
+    setIsLoadingData(true);
+    setLoadFailed(false);
+    fetchData();
+  };
+
+  useEffect(() => { fetchData(); }, [fetchData]);
 
   // Mobile filter sheet: trap focus, close on Escape, give focus back to its opener.
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -136,6 +141,8 @@ export default function MapContainer() {
     if (!target) return;
 
     focusedSlug.current = slug;
+    // Syncs the selection with the ?focus= link once the map and data are ready.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedLocation(target);
     mapInstance.panTo({ lat: target.position.lat, lng: target.position.lng });
     mapInstance.setZoom(16);
