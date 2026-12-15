@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Star, MapPin, MessageSquare, UserIcon, Clock, CheckCircle2 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
+import { DeleteAccount } from "@/components/shared/DeleteAccount";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/context/LangContext";
 import { getMyActivity, type MyActivity } from "@/lib/api";
@@ -198,6 +199,8 @@ export default function ProfilePage() {
           </ButtonLink>
         </div>
       )}
+
+      <DeleteAccount />
     </div>
   );
 }

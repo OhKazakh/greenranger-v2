@@ -3,6 +3,7 @@ import {
   ConflictException,
   UnauthorizedException,
   BadRequestException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
@@ -51,6 +52,7 @@ export class AuthService {
   // Per email; the controller adds a per-address limit on top.
   private logins = new AttemptLimiter(10, WINDOW_MS);
   private resetMails = new AttemptLimiter(3, WINDOW_MS);
+  private deletions = new AttemptLimiter(5, WINDOW_MS);
 
   constructor(
     private prisma: PrismaService,
@@ -195,6 +197,47 @@ export class AuthService {
     this.logins.reset(user.email.toLowerCase());
 
     return { message: 'Password updated successfully' };
+  }
+
+  // Deletes the account and everything tied to it. Points that are already published stay
+  // on the map without a submitter; points still waiting for review are removed.
+  async deleteAccount(userId: string, password: string) {
+    if (!this.deletions.allow(userId)) {
+      throw new HttpException(
+        'Too many attempts, try again later',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new UnauthorizedException('Invalid credentials');
+    if (!(await bcrypt.compare(password, user.password))) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    // An admin deleting the last admin would lock the site's moderation.
+    if (user.role === 'ADMIN') {
+      throw new ForbiddenException('Admin accounts cannot be deleted here');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const pending = await tx.location.findMany({
+        where: { submittedById: userId, verified: false },
+        select: { id: true },
+      });
+      const pendingIds = pending.map((l) => l.id);
+      await tx.review.deleteMany({
+        where: { OR: [{ userId }, { locationId: { in: pendingIds } }] },
+      });
+      await tx.location.deleteMany({ where: { id: { in: pendingIds } } });
+      await tx.location.updateMany({
+        where: { submittedById: userId },
+        data: { submittedById: null },
+      });
+      await tx.passwordResetToken.deleteMany({ where: { userId } });
+      await tx.user.delete({ where: { id: userId } });
+    });
+    this.logins.reset(user.email.toLowerCase());
+    this.deletions.reset(userId);
+    return { ok: true };
   }
 
   private signToken(userId: string, email: string) {

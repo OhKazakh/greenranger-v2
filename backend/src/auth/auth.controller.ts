@@ -13,6 +13,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto, ResetPasswordDto } from './dto/password.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { ipLimit } from './ip-limit';
 
@@ -72,6 +73,22 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   me(@Req() req: Request) {
     return (req as any).user;
+  }
+
+  @Post('delete-account')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard)
+  async deleteAccount(
+    @Body() dto: DeleteAccountDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.auth.deleteAccount(
+      (req.user as { id: string }).id,
+      dto.password,
+    );
+    res.clearCookie('access_token', { path: '/' });
+    return result;
   }
 
   @Post('forgot-password')

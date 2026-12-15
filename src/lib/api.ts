@@ -243,6 +243,14 @@ export async function register(payload: RegisterPayload): Promise<User> {
   return res.user;
 }
 
+// Deletes the account and its data after a password check; the server also clears the cookie.
+export async function deleteAccount(password: string): Promise<void> {
+  await apiFetch("/auth/delete-account", {
+    method: "POST",
+    body: JSON.stringify({ password }),
+  });
+}
+
 export async function logout(): Promise<void> {
   await apiFetch("/auth/logout", { method: "POST" });
 }

@@ -201,7 +201,15 @@
     "submissionsTab": "Submissions",
     "loading": "Loading...",
     "requiresAuth": "Log in to view your account.",
-    "login": "Log in"
+    "login": "Log in",
+    "deleteTitle": "Delete account",
+    "deleteHint": "This permanently deletes your account, your reviews and your points that wait for review. Published points stay on the map without your name.",
+    "deletePassword": "Enter your password to confirm",
+    "deleteButton": "Delete my account",
+    "deleteConfirm": "Yes, delete everything",
+    "deleteCancel": "Cancel",
+    "deleteWrongPassword": "Wrong password",
+    "deleteFailed": "Could not delete the account. Try again."
   },
   "admin": {
     "title": "Admin panel",
