@@ -8,31 +8,45 @@ import type {
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001") + "/api";
 
-// Generous, because a sleeping free-tier backend can take ~50s to wake.
-// Without it a stalled server leaves the UI spinning forever instead of
-// showing the retry button.
+// Per attempt. Generous, because a sleeping free-tier backend can take 30-60s to
+// wake; without a limit a stalled server leaves the UI spinning forever instead
+// of showing the retry button.
 const REQUEST_TIMEOUT_MS = 60_000;
+
+// A sleeping backend fails or times out the first requests while it wakes.
+// Reads are safe to repeat; writes are not, so they are never retried.
+const RETRY_DELAYS_MS = [2_000, 5_000];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const isTimeout = (err: unknown) => err instanceof DOMException && err.name === "TimeoutError";
 
 export async function apiFetch<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
+  const isRead = !options?.method || options.method === "GET";
   let res: Response;
-  try {
-    res = await fetch(`${API_BASE}${path}`, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        ...options?.headers,
-      },
-      credentials: "include", // sends httpOnly JWT cookie automatically
-      signal: options?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-  } catch (err) {
-    if (err instanceof DOMException && err.name === "TimeoutError") {
-      throw new Error("Request timed out");
+  for (let attempt = 0; ; attempt++) {
+    const canRetry = isRead && attempt < RETRY_DELAYS_MS.length;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...options?.headers,
+        },
+        credentials: "include", // sends httpOnly JWT cookie automatically
+        signal: options?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
+      if (!canRetry || res.status < 502 || res.status > 504) break;
+    } catch (err) {
+      // A TypeError is what fetch throws when the connection fails.
+      if (!canRetry || !(isTimeout(err) || err instanceof TypeError)) {
+        throw isTimeout(err) ? new Error("Request timed out") : err;
+      }
     }
-    throw err;
+    await sleep(RETRY_DELAYS_MS[attempt]);
   }
 
   if (!res.ok) {
