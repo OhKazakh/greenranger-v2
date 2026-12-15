@@ -11,6 +11,7 @@ import { FilterPanel } from "@/components/map/FilterPanel";
 import { useLang } from "@/context/LangContext";
 import { getLocations } from "@/lib/api";
 import { haversineKm } from "@/lib/geo";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 import { cn } from "@/lib/utils";
 import type { Location, MaterialType, LocationCategory, LatLng } from "@/types";
 
@@ -68,13 +69,11 @@ export default function LocationsPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Escape closes the mobile filter sheet.
-  useEffect(() => {
-    if (!mobileFilterOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMobileFilterOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [mobileFilterOpen]);
+  // Mobile filter sheet: trap focus, close on Escape, give focus back to its opener.
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const closeSheet = useCallback(() => setMobileFilterOpen(false), []);
+  useFocusTrap(mobileFilterOpen, closeSheet, sheetRef, openerRef);
 
   // "Near me": toggle off if already active, otherwise geolocate
   const handleNearMe = () => {
@@ -234,7 +233,10 @@ export default function LocationsPage() {
             </button>
             {/* Mobile filter button */}
             <button
-              onClick={() => setMobileFilterOpen(true)}
+              onClick={(e) => {
+                openerRef.current = e.currentTarget;
+                setMobileFilterOpen(true);
+              }}
               aria-label={t("map.filtersTitle")}
               aria-expanded={mobileFilterOpen}
               className={cn(
@@ -293,7 +295,12 @@ export default function LocationsPage() {
             className="md:hidden fixed inset-0 z-40 bg-black/40"
             onClick={() => setMobileFilterOpen(false)}
           />
-          <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl border-t border-border max-h-[80vh] overflow-y-auto slide-up">
+          <div
+            ref={sheetRef}
+            role="dialog"
+            aria-label={t("map.filtersTitle")}
+            className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl border-t border-border max-h-[80vh] overflow-y-auto slide-up"
+          >
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <h2 className="heading text-sm font-bold">{t("map.filtersTitle")}</h2>
               <button

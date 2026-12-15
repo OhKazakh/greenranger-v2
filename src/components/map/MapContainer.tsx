@@ -25,6 +25,7 @@ import {
 import { getLocations } from "@/lib/api";
 import { nearestOpenFirst } from "@/lib/geo";
 import { pinIconUrl, pinSize } from "@/lib/pins";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 import type { LatLng, Location, MaterialType, LocationCategory } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -108,13 +109,11 @@ export default function MapContainer() {
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  // Escape closes the mobile filter sheet.
-  useEffect(() => {
-    if (!filterOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFilterOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [filterOpen]);
+  // Mobile filter sheet: trap focus, close on Escape, give focus back to its opener.
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const closeSheet = useCallback(() => setFilterOpen(false), []);
+  useFocusTrap(filterOpen, closeSheet, sheetRef, openerRef);
 
   // next-themes resolves the theme only after hydration, so the map can be
   // created with the wrong style. Re-apply styles whenever the theme (or the
@@ -499,7 +498,10 @@ export default function MapContainer() {
         />
 
         <button
-          onClick={() => setFilterOpen(!filterOpen)}
+          onClick={(e) => {
+            openerRef.current = e.currentTarget;
+            setFilterOpen(!filterOpen);
+          }}
           aria-expanded={filterOpen}
           className={cn(
             "md:hidden absolute top-4 left-4 z-10",
@@ -518,7 +520,10 @@ export default function MapContainer() {
         </button>
 
         <button
-          onClick={() => setFilterOpen(true)}
+          onClick={(e) => {
+            openerRef.current = e.currentTarget;
+            setFilterOpen(true);
+          }}
           className={cn(
             "md:hidden absolute top-[4.25rem] left-4 z-10",
             "flex items-center gap-2 px-3.5 min-h-11 rounded-xl shadow-lg",
@@ -535,7 +540,12 @@ export default function MapContainer() {
               className="md:hidden absolute inset-0 z-[15] bg-black/30"
               onClick={() => setFilterOpen(false)}
             />
-            <div className="md:hidden absolute bottom-0 left-0 right-0 z-20 bg-background rounded-t-2xl border-t border-border max-h-[70vh] overflow-y-auto slide-up">
+            <div
+              ref={sheetRef}
+              role="dialog"
+              aria-label={t("map.searchAndFilters")}
+              className="md:hidden absolute bottom-0 left-0 right-0 z-20 bg-background rounded-t-2xl border-t border-border max-h-[70vh] overflow-y-auto slide-up"
+            >
               <div className="flex items-center justify-between px-4 pt-4 pb-2">
                 <h2 className="heading text-sm font-bold">
                   {t("map.searchAndFilters")}
