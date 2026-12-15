@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Python projects; insights/.venv holds thousands of JS files that crash the scan.
+    "insights/**",
+    "ml/**",
+    // The backend has its own ESLint config and lint script.
+    "backend/**",
   ]),
 ]);
 
