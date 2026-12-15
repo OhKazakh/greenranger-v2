@@ -65,10 +65,10 @@ export default function RegisterPage() {
             autoComplete="name"
             placeholder={t("auth.namePlaceholder")}
             {...register("name")}
-            className={errors.name ? "border-destructive" : ""}
+            aria-invalid={!!errors.name} className={errors.name ? "border-destructive" : ""}
           />
           {errors.name && (
-            <p className="text-xs text-destructive">{t(errors.name.message as TKey)}</p>
+            <p role="alert" className="text-xs text-destructive">{t(errors.name.message as TKey)}</p>
           )}
         </div>
 
@@ -81,10 +81,10 @@ export default function RegisterPage() {
             autoComplete="email"
             placeholder={t("auth.emailPlaceholder")}
             {...register("email")}
-            className={errors.email ? "border-destructive" : ""}
+            aria-invalid={!!errors.email} className={errors.email ? "border-destructive" : ""}
           />
           {errors.email && (
-            <p className="text-xs text-destructive">{t(errors.email.message as TKey)}</p>
+            <p role="alert" className="text-xs text-destructive">{t(errors.email.message as TKey)}</p>
           )}
         </div>
 
@@ -98,10 +98,10 @@ export default function RegisterPage() {
             maxLength={72}
             placeholder={t("auth.passwordPlaceholder")}
             {...register("password")}
-            className={errors.password ? "border-destructive" : ""}
+            aria-invalid={!!errors.password} className={errors.password ? "border-destructive" : ""}
           />
           {errors.password && (
-            <p className="text-xs text-destructive">{t(errors.password.message as TKey)}</p>
+            <p role="alert" className="text-xs text-destructive">{t(errors.password.message as TKey)}</p>
           )}
           <PasswordChecklist value={password ?? ""} />
         </div>
@@ -113,7 +113,7 @@ export default function RegisterPage() {
 
       <p className="text-center text-xs text-muted-foreground mt-4">
         {t("auth.privacyPrefix")}{" "}
-        <Link href="/privacy" className="text-accent hover:underline">
+        <Link href="/privacy" className="text-accent underline">
           {t("auth.privacyLink")}
         </Link>
       </p>

@@ -8,7 +8,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 bg-background">
+    <main className="min-h-screen flex flex-col items-center justify-center px-4 bg-background">
       <Link href="/map" className="flex items-center gap-2 mb-8">
         <div
             className="w-7 h-7 rounded-lg flex items-center justify-center"
@@ -27,6 +27,6 @@ export default function AuthLayout({
       <div className="mt-6">
         <LanguageSwitcher />
       </div>
-    </div>
+    </main>
   );
 }

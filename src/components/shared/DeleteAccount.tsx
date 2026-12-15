@@ -52,7 +52,7 @@ export function DeleteAccount() {
             aria-label={t("profile.deletePassword")}
           />
           {error && (
-            <p className="text-xs text-destructive">
+            <p role="alert" className="text-xs text-destructive">
               {t(error === "wrong" ? "profile.deleteWrongPassword" : "profile.deleteFailed")}
             </p>
           )}

@@ -97,10 +97,10 @@ function ResetForm() {
             type="password"
             maxLength={72}
             {...register("password")}
-            className={errors.password ? "border-destructive" : ""}
+            aria-invalid={!!errors.password} className={errors.password ? "border-destructive" : ""}
           />
           {errors.password && (
-            <p className="text-xs text-destructive">{errors.password.message as string}</p>
+            <p role="alert" className="text-xs text-destructive">{errors.password.message as string}</p>
           )}
           <PasswordChecklist value={password ?? ""} />
         </div>
@@ -111,14 +111,14 @@ function ResetForm() {
             id="confirm"
             type="password"
             {...register("confirm")}
-            className={errors.confirm ? "border-destructive" : ""}
+            aria-invalid={!!errors.confirm} className={errors.confirm ? "border-destructive" : ""}
           />
           {errors.confirm && (
-            <p className="text-xs text-destructive">{errors.confirm.message as string}</p>
+            <p role="alert" className="text-xs text-destructive">{errors.confirm.message as string}</p>
           )}
         </div>
 
-        {error && <p className="text-xs text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? t("auth.resetSubmitting") : t("auth.resetSubmit")}

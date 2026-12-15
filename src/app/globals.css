@@ -137,6 +137,13 @@
   }
 }
 
+/* Visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.13). Unlayered on purpose:
+   it must beat the `outline-none` utilities and the low-contrast ring/50 ones. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 /* ════════════════════════════════════════════════════════
    BASE
    ════════════════════════════════════════════════════════ */

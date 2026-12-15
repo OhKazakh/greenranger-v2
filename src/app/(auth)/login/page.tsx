@@ -60,10 +60,10 @@ export default function LoginPage() {
             autoComplete="email"
             placeholder={t("auth.emailPlaceholder")}
             {...register("email")}
-            className={errors.email ? "border-destructive" : ""}
+            aria-invalid={!!errors.email} className={errors.email ? "border-destructive" : ""}
           />
           {errors.email && (
-            <p className="text-xs text-destructive">{t(errors.email.message as TKey)}</p>
+            <p role="alert" className="text-xs text-destructive">{t(errors.email.message as TKey)}</p>
           )}
         </div>
 
@@ -81,10 +81,10 @@ export default function LoginPage() {
             autoComplete="current-password"
             placeholder={t("auth.passwordPlaceholder")}
             {...register("password")}
-            className={errors.password ? "border-destructive" : ""}
+            aria-invalid={!!errors.password} className={errors.password ? "border-destructive" : ""}
           />
           {errors.password && (
-            <p className="text-xs text-destructive">{t(errors.password.message as TKey)}</p>
+            <p role="alert" className="text-xs text-destructive">{t(errors.password.message as TKey)}</p>
           )}
         </div>
 

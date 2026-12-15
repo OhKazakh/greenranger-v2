@@ -158,7 +158,7 @@ export function ReviewSection({ slug }: { slug: string }) {
             maxLength={2000}
             className="w-full text-sm bg-background border border-border rounded-lg px-3 py-2 resize-none focus:outline-none focus:ring-1 focus:ring-accent"
           />
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           <button
             type="submit"
             disabled={submitting || rating === 0}
@@ -184,13 +184,13 @@ export function ReviewSection({ slug }: { slug: string }) {
             </button>
           </div>
           <ReviewCard review={myReview} />
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
         </div>
       )}
 
       {!isAuthenticated && (
         <p className="text-sm text-muted-foreground mb-4">
-          <a href="/login" className="text-accent hover:underline">{t("reviews.loginPrompt")}</a>
+          <a href="/login" className="text-accent underline">{t("reviews.loginPrompt")}</a>
           {t("reviews.loginSuffix")}
         </p>
       )}

@@ -82,10 +82,10 @@ export default function ForgotPasswordPage() {
             type="email"
             placeholder="you@example.com"
             {...register("email")}
-            className={errors.email ? "border-destructive" : ""}
+            aria-invalid={!!errors.email} className={errors.email ? "border-destructive" : ""}
           />
           {errors.email && (
-            <p className="text-xs text-destructive">{errors.email.message as string}</p>
+            <p role="alert" className="text-xs text-destructive">{errors.email.message as string}</p>
           )}
         </div>
 

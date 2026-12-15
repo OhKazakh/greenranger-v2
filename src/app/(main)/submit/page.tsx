@@ -274,9 +274,9 @@ export default function SubmitPage() {
             maxLength={120}
             placeholder={t("submit.namePlaceholder")}
             {...register("name")}
-            className={errors.name ? "border-destructive" : ""}
+            aria-invalid={!!errors.name} className={errors.name ? "border-destructive" : ""}
           />
-          {errors.name && <p className="text-xs text-destructive">{t(errors.name.message as TKey)}</p>}
+          {errors.name && <p role="alert" className="text-xs text-destructive">{t(errors.name.message as TKey)}</p>}
         </div>
 
         {/* Address */}
@@ -287,9 +287,9 @@ export default function SubmitPage() {
             maxLength={300}
             placeholder={t("submit.addressPlaceholder")}
             {...register("address")}
-            className={errors.address ? "border-destructive" : ""}
+            aria-invalid={!!errors.address} className={errors.address ? "border-destructive" : ""}
           />
-          {errors.address && <p className="text-xs text-destructive">{t(errors.address.message as TKey)}</p>}
+          {errors.address && <p role="alert" className="text-xs text-destructive">{t(errors.address.message as TKey)}</p>}
         </div>
 
         {/* Description */}
@@ -301,6 +301,7 @@ export default function SubmitPage() {
             maxLength={2000}
             placeholder={t("submit.descriptionPlaceholder")}
             {...register("description")}
+            aria-invalid={!!errors.description}
             className={cn(
               "w-full rounded-md border bg-background px-3 py-2 text-sm shadow-sm",
               "placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
@@ -308,7 +309,7 @@ export default function SubmitPage() {
               errors.description ? "border-destructive" : "border-input"
             )}
           />
-          {errors.description && <p className="text-xs text-destructive">{t(errors.description.message as TKey)}</p>}
+          {errors.description && <p role="alert" className="text-xs text-destructive">{t(errors.description.message as TKey)}</p>}
         </div>
 
         <div className="space-y-1.5">
@@ -349,7 +350,7 @@ export default function SubmitPage() {
               </div>
             )}
           />
-          {errors.materials && <p className="text-xs text-destructive">{t(errors.materials.message as TKey)}</p>}
+          {errors.materials && <p role="alert" className="text-xs text-destructive">{t(errors.materials.message as TKey)}</p>}
         </div>
 
         {/* Phone */}
@@ -381,11 +382,11 @@ export default function SubmitPage() {
                   }
                   field.onChange(formatted);
                 }}
-                className={errors.phone ? "border-destructive" : ""}
+                aria-invalid={!!errors.phone} className={errors.phone ? "border-destructive" : ""}
               />
             )}
           />
-          {errors.phone && <p className="text-xs text-destructive">{t(errors.phone.message as TKey)}</p>}
+          {errors.phone && <p role="alert" className="text-xs text-destructive">{t(errors.phone.message as TKey)}</p>}
         </div>
 
         {/* Website */}
@@ -397,9 +398,9 @@ export default function SubmitPage() {
             maxLength={300}
             placeholder="https://"
             {...register("website")}
-            className={errors.website ? "border-destructive" : ""}
+            aria-invalid={!!errors.website} className={errors.website ? "border-destructive" : ""}
           />
-          {errors.website && <p className="text-xs text-destructive">{t(errors.website.message as TKey)}</p>}
+          {errors.website && <p role="alert" className="text-xs text-destructive">{t(errors.website.message as TKey)}</p>}
         </div>
 
         {/* Coordinate picker */}
@@ -417,7 +418,7 @@ export default function SubmitPage() {
             <CoordinatePicker value={pinPos} onChange={(p) => { setPinPos(p); setPinError(false); }} />
           </div>
           {pinError && !pinPos && (
-            <p className="text-xs text-destructive">{t("submit.mapPinRequired")}</p>
+            <p role="alert" className="text-xs text-destructive">{t("submit.mapPinRequired")}</p>
           )}
         </div>
 
