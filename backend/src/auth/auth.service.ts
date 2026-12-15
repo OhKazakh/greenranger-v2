@@ -48,7 +48,7 @@ const RESET_EMAIL: Record<
 
 @Injectable()
 export class AuthService {
-  // Per email, not per IP: behind the host's proxy the IP isn't trustworthy.
+  // Per email; the controller adds a per-address limit on top.
   private logins = new AttemptLimiter(10, WINDOW_MS);
   private resetMails = new AttemptLimiter(3, WINDOW_MS);
 
