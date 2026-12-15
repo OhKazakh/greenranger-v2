@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Link from "next/link";
@@ -13,6 +13,7 @@ import { useLang, type TKey } from "@/context/LangContext";
 import { useAuth } from "@/context/AuthContext";
 import { register as apiRegister } from "@/lib/api";
 import { passwordRule } from "@/lib/password";
+import { PasswordChecklist } from "@/components/shared/PasswordChecklist";
 
 const registerSchema = z.object({
   name: z.string().min(2, "auth.errors.nameRequired"),
@@ -30,10 +31,12 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
   });
+  const password = useWatch({ control, name: "password" });
 
   const onSubmit = async (values: RegisterValues) => {
     try {
@@ -52,7 +55,7 @@ export default function RegisterPage() {
         {t("auth.registerTitle")}
       </h1>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         {/* Name */}
         <div className="space-y-1.5">
           <Label htmlFor="name">{t("auth.nameLabel")}</Label>
@@ -92,6 +95,7 @@ export default function RegisterPage() {
             id="password"
             type="password"
             autoComplete="new-password"
+            maxLength={72}
             placeholder={t("auth.passwordPlaceholder")}
             {...register("password")}
             className={errors.password ? "border-destructive" : ""}
@@ -99,6 +103,7 @@ export default function RegisterPage() {
           {errors.password && (
             <p className="text-xs text-destructive">{t(errors.password.message as TKey)}</p>
           )}
+          <PasswordChecklist value={password ?? ""} />
         </div>
 
         <Button type="submit" className="w-full" disabled={isSubmitting}>

@@ -100,7 +100,7 @@
     "emailLabel": "Email",
     "emailPlaceholder": "your@email.com",
     "passwordLabel": "Пароль",
-    "passwordPlaceholder": "Минимум 6 символов",
+    "passwordPlaceholder": "Минимум 8 символов",
     "nameLabel": "Имя",
     "namePlaceholder": "Ваше имя",
     "loginButton": "Войти",
@@ -139,6 +139,12 @@
     "resetError": "Ссылка недействительна или срок истёк. Запросите сброс заново.",
     "resetRequestAgain": "Запросить снова",
     "passwordMin": "Минимум 8 символов, с буквой и цифрой",
+    "rules": {
+      "title": "Пароль должен содержать:",
+      "length": "Минимум 8 символов",
+      "letter": "Букву",
+      "digit": "Цифру"
+    },
     "passwordMismatch": "Пароли не совпадают",
     "welcome": "Добро пожаловать, {{name}}!"
   },

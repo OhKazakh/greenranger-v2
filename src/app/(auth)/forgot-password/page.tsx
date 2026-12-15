@@ -74,7 +74,7 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="email">{t("auth.forgotEmailLabel")}</Label>
           <Input

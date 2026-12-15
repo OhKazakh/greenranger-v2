@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
 import { passwordRule } from "@/lib/password";
+import { PasswordChecklist } from "@/components/shared/PasswordChecklist";
 import { useLang } from "@/context/LangContext";
 import Link from "next/link";
 
@@ -33,8 +34,10 @@ function ResetForm() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) });
+  const password = useWatch({ control, name: "password" });
 
   if (!token) {
     return (
@@ -99,6 +102,7 @@ function ResetForm() {
           {errors.password && (
             <p className="text-xs text-destructive">{errors.password.message as string}</p>
           )}
+          <PasswordChecklist value={password ?? ""} />
         </div>
 
         <div className="space-y-1.5">

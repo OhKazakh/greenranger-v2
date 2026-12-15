@@ -100,7 +100,7 @@
     "emailLabel": "Email",
     "emailPlaceholder": "your@email.com",
     "passwordLabel": "Құпия сөз",
-    "passwordPlaceholder": "Кемінде 6 таңба",
+    "passwordPlaceholder": "Кемінде 8 таңба",
     "nameLabel": "Аты",
     "namePlaceholder": "Сіздің атыңыз",
     "loginButton": "Кіру",
@@ -139,6 +139,12 @@
     "resetError": "Сілтеме жарамсыз немесе мерзімі өтті. Қайтадан сұраңыз.",
     "resetRequestAgain": "Қайтадан сұрау",
     "passwordMin": "Кемінде 8 таңба, әріп пен сан болуы керек",
+    "rules": {
+      "title": "Құпия сөз мыналарды қамтуы керек:",
+      "length": "Кемінде 8 таңба",
+      "letter": "Әріп",
+      "digit": "Сан"
+    },
     "passwordMismatch": "Құпия сөздер сәйкес келмейді",
     "welcome": "Қош келдіңіз, {{name}}!"
   },

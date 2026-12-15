@@ -50,7 +50,7 @@ export default function LoginPage() {
         {t("auth.loginTitle")}
       </h1>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         {/* Email */}
         <div className="space-y-1.5">
           <Label htmlFor="email">{t("auth.emailLabel")}</Label>

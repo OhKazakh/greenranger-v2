@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Leaf } from "lucide-react";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 
 export default function AuthLayout({
   children,
@@ -21,6 +22,10 @@ export default function AuthLayout({
       {/* Card */}
       <div className="w-full max-w-sm bg-card border border-border rounded-2xl p-6 shadow-lg">
         {children}
+      </div>
+
+      <div className="mt-6">
+        <LanguageSwitcher />
       </div>
     </div>
   );
