@@ -111,6 +111,13 @@ export default function RegisterPage() {
         </Button>
       </form>
 
+      <p className="text-center text-xs text-muted-foreground mt-4">
+        {t("auth.privacyPrefix")}{" "}
+        <Link href="/privacy" className="text-accent hover:underline">
+          {t("auth.privacyLink")}
+        </Link>
+      </p>
+
       <p className="text-center text-sm text-muted-foreground mt-5">
         {t("auth.hasAccount")}{" "}
         <Link href="/login" className="text-accent hover:underline font-medium">

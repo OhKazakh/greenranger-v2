@@ -146,7 +146,9 @@
       "digit": "A number"
     },
     "passwordMismatch": "Passwords do not match",
-    "welcome": "Welcome, {{name}}!"
+    "welcome": "Welcome, {{name}}!",
+    "privacyPrefix": "By registering you accept the",
+    "privacyLink": "privacy policy"
   },
   "about": {
     "serviceDesc": "A public service for finding separate waste collection points in Astana. Up-to-date data, interactive map, three languages.",
@@ -324,5 +326,23 @@
       "vegetation": "Plants and leaves",
       "trash": "Mixed trash"
     }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "updated": "Last updated: 15 December 2026",
+    "intro": "GreenRanger is a small student project. This page says what it stores about you, who handles that data and how to have it deleted.",
+    "s1Title": "What we store",
+    "s1Body": "When you register: your name, your email address and your password. The password is stored only as a one-way hash that nobody can read back. While you are logged in: the reviews you write and the recycling points you suggest, each linked to your account. Your browser keeps a login cookie (7 days) and remembers your language and theme. Nothing else is collected.",
+    "s2Title": "What we do not store",
+    "s2Body": "No analytics, no advertising trackers, no location history. The photo you give the “What is this?” tool is analysed inside your browser and never uploaded. Your position for “nearest points” is used in your browser only. Our database does not record IP addresses. To block abuse, the server keeps a short counter per address in memory for up to one hour, and our hosts keep ordinary server logs.",
+    "s3Title": "Who handles the data",
+    "s3Body": "Vercel hosts the website. Render runs the server. Neon hosts the database. Cloudflare passes traffic to the server. Resend sends password-reset emails, so it sees your email address. Google serves the map and fonts, so it sees your IP address when a page loads. OpenStreetMap Nominatim receives the address you type in the nearest-points search. jsDelivr serves the code that runs the photo model. We do not sell data or share it with anyone else.",
+    "s4Title": "How long we keep it",
+    "s4Body": "Until you delete your account. Password reset links expire after one hour.",
+    "s5Title": "Deleting your data",
+    "s5Body": "Log in, open your profile and press “Delete account”. After you enter your password, your account, your reviews and your reset links are deleted at once. Points you suggested that still wait for review are deleted too. Points already published stay on the map, without any link to you. If you cannot log in, first use “Forgot password”, or write to the contact on the About page and we will delete your data for you."
+  },
+  "footer": {
+    "privacy": "Privacy policy"
   }
 }
