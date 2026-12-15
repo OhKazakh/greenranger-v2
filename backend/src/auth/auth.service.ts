@@ -19,6 +19,9 @@ import { AttemptLimiter } from './attempt-limiter';
 
 const WINDOW_MS = 15 * 60 * 1000;
 
+// One account per address, whatever capitals the person types.
+const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
 const RESET_EMAIL: Record<
   EmailLang,
   { subject: string; intro: string; button: string; footer: string }
@@ -60,14 +63,13 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const exists = await this.prisma.user.findUnique({
-      where: { email: dto.email },
-    });
+    const email = normalizeEmail(dto.email);
+    const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('Email already registered');
 
     const hashed = await bcrypt.hash(dto.password, 12);
     const user = await this.prisma.user.create({
-      data: { name: dto.name, email: dto.email, password: hashed },
+      data: { name: dto.name, email, password: hashed },
       select: { id: true, email: true, name: true, role: true },
     });
 
@@ -78,7 +80,7 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const key = dto.email.toLowerCase();
+    const key = normalizeEmail(dto.email);
     if (!this.logins.allow(key)) {
       throw new HttpException(
         'Too many attempts, try again later',
@@ -86,9 +88,7 @@ export class AuthService {
       );
     }
 
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
-    });
+    const user = await this.prisma.user.findUnique({ where: { email: key } });
     if (!user) throw new UnauthorizedException('Invalid credentials');
 
     const valid = await bcrypt.compare(dto.password, user.password);
@@ -102,9 +102,10 @@ export class AuthService {
     };
   }
 
-  async forgotPassword(email: string, lang: EmailLang = 'ru') {
+  async forgotPassword(rawEmail: string, lang: EmailLang = 'ru') {
+    const email = normalizeEmail(rawEmail);
     // Same answer as below, so hitting the limit reveals nothing about the account.
-    if (!this.resetMails.allow(email.toLowerCase())) {
+    if (!this.resetMails.allow(email)) {
       return { message: 'If this email exists, a reset link has been sent.' };
     }
 
