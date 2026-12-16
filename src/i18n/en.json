@@ -64,7 +64,7 @@
   },
   "locations": {
     "title": "All recycling points",
-    "subtitle": "{{count}} points in Astana",
+    "subtitle": "{{count}} points {{in}}",
     "search": "Search by name or address...",
     "noResults": "Nothing found. Try changing the filters.",
     "nearMe": "Near me",
@@ -151,7 +151,7 @@
     "privacyLink": "privacy policy"
   },
   "about": {
-    "serviceDesc": "A public service for finding separate waste collection points in Astana. Up-to-date data, interactive map, three languages.",
+    "serviceDesc": "A public service for finding separate waste collection points in Astana and Seoul. Interactive map, four languages.",
     "role": "SeoulTech student · developer",
     "contactLabel": "Contact",
     "openMap": "Open map",
@@ -285,12 +285,11 @@
   },
   "nearest": {
     "title": "Nearest points",
-    "addressPlaceholder": "Address, e.g. Kabanbay Batyr 62",
     "search": "Search",
     "pickOnMap": "Pick on map",
     "pickHint": "Choose a spot on the map",
     "hint": "Search an address or pick a spot to see the three closest points that match your filters.",
-    "notFound": "Couldn't find that address in Astana",
+    "notFound": "Couldn't find that address {{in}}",
     "searchFailed": "Address search is unavailable right now",
     "directions": "Directions",
     "open": "Open now",
@@ -298,7 +297,7 @@
     "unknown": "Hours unknown",
     "youAreHere": "You are here",
     "attribution": "Address search © OpenStreetMap",
-    "outsideCity": "Looks like you're not in Astana right now"
+    "outsideCity": "Looks like you're not {{in}} right now. You can change the city in the menu."
   },
   "classify": {
     "title": "What is this?",
@@ -353,5 +352,41 @@
     "special": "Specialised collection",
     "food": "Food waste",
     "general": "General waste"
+  },
+  "city": {
+    "label": "City",
+    "astana": "Astana",
+    "seoul": "Seoul",
+    "astanaIn": "in Astana",
+    "seoulIn": "in Seoul",
+    "astanaAddress": "Address, e.g. Kabanbay Batyr 62",
+    "seoulAddress": "Address, e.g. 테헤란로 152"
+  },
+  "seoul": {
+    "noPoint": "In Seoul this is collected where you live, so there is no drop-off point to show.",
+    "bins": {
+      "paper": "Paper recycling",
+      "plastic": "Plastic recycling (clear PET bottles separately)",
+      "glass": "Glass bottle recycling",
+      "metal": "Can and metal recycling",
+      "clothes": "Clothing collection box",
+      "electronics": "Small-appliance collection",
+      "batteries": "Battery collection box",
+      "special": "Special sack or bulky waste",
+      "food": "Food waste",
+      "general": "General waste bag (종량제봉투)"
+    },
+    "rules": {
+      "paper": "Remove tape and staples, flatten, keep dry. Receipts, tissue and coated cups go in the general waste bag.",
+      "plastic": "Empty, rinse, remove parts made of other materials. Clear PET bottles: peel off the label, flatten, close the cap, put out separately.",
+      "glass": "Empty, rinse, remove caps. Deposit bottles go back to the shop. Wrap broken glass in newspaper; a small amount goes in the general waste bag.",
+      "metal": "Empty, rinse, remove plastic lids. Empty spray and butane cans completely, outdoors. Foil goes in the general waste bag.",
+      "clothes": "Clean, dry clothes and shoes. Damaged ones go in the general waste bag, quilts in bulky waste.",
+      "electronics": "Under 1 m: the collection box at your community centre or apartment. Larger: free pickup, call 1599-0903.",
+      "batteries": "Take batteries out of the device first, then use a battery box or give them back to the shop.",
+      "special": "Ceramics, heat-resistant glass and large amounts of broken glass need a special sack; big items are bulky waste. Ask your district office.",
+      "food": "Squeeze out the water. Bones, shells, eggshells, hard pits, onion skins and tea bags are not food waste: they go in the general waste bag. The bin or bag to use depends on your building and district.",
+      "general": "Use the official pay-as-you-throw bag sold in your district. For leaves and plants, check with your district office."
+    }
   }
 }

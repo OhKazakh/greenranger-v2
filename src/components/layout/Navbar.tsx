@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
+import { CitySwitcher } from "@/components/layout/CitySwitcher";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useLang } from "@/context/LangContext";
@@ -77,6 +78,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
+          <CitySwitcher />
           <LanguageSwitcher />
           <ThemeToggle />
           <Separator orientation="vertical" className="h-5" />
@@ -146,6 +148,7 @@ export function Navbar() {
                 </nav>
 
                 <Separator />
+                <CitySwitcher />
                 <LanguageSwitcher />
                 <Separator />
 

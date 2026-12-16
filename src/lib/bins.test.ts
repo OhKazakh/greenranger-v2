@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@/i18n/en.json";
 import kk from "@/i18n/kk.json";
+import ko from "@/i18n/ko.json";
 import ru from "@/i18n/ru.json";
 import { BINS, binForClass, binForMaterial } from "@/lib/bins";
 import { WASTE_CLASSES } from "@/lib/classify";
@@ -13,7 +14,11 @@ describe("bins", () => {
   });
 
   it("names every bin in every language", () => {
-    for (const dict of [en, ru, kk]) expect(Object.keys(dict.bins).sort()).toEqual([...BINS].sort());
+    for (const dict of [en, ru, kk, ko]) {
+      for (const names of [dict.bins, dict.seoul.bins, dict.seoul.rules]) {
+        expect(Object.keys(names).sort()).toEqual([...BINS].sort());
+      }
+    }
   });
 
   it("puts look-alike items where they belong", () => {

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Locate, MousePointerClick, Navigation, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { useLang } from "@/context/LangContext";
+import { useCity } from "@/context/useCity";
+import { cityOf } from "@/lib/cities";
 import { geocodeAddress } from "@/lib/geocode";
 import { directionsUrl, formatDistance, type NearbyLocation } from "@/lib/geo";
 import { openStatus, todaysHours } from "@/lib/hours";
@@ -40,6 +42,7 @@ export function NearestPanel({
   onSelect,
 }: NearestPanelProps) {
   const { t, lang } = useLang();
+  const city = useCity();
   const [address, setAddress] = useState("");
   const [searching, setSearching] = useState(false);
 
@@ -50,9 +53,9 @@ export function NearestPanel({
 
     setSearching(true);
     try {
-      const found = await geocodeAddress(query, lang);
+      const found = await geocodeAddress(query, lang, city);
       if (found) onOrigin(found);
-      else toast.error(t("nearest.notFound"));
+      else toast.error(t("nearest.notFound", { in: t(`city.${city}In`) }));
     } catch {
       toast.error(t("nearest.searchFailed"));
     } finally {
@@ -83,7 +86,7 @@ export function NearestPanel({
         <input
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          placeholder={t("nearest.addressPlaceholder")}
+          placeholder={t(`city.${city}Address`)}
           className="w-full text-[12.5px] bg-background border border-border rounded-lg pl-2.5 pr-8 py-1.5 focus:outline-none focus:ring-1 focus:ring-ring"
         />
         <button
@@ -133,8 +136,8 @@ export function NearestPanel({
       {origin && nearest.length > 0 && (
         <ol className="flex flex-col gap-1.5 mt-3">
           {nearest.map(({ location, distanceKm }, i) => {
-            const status = openStatus(location.schedule, now);
-            const hours = todaysHours(location.schedule, now);
+            const status = openStatus(location.schedule, now, cityOf(location.position));
+            const hours = todaysHours(location.schedule, now, cityOf(location.position));
             return (
               <li key={location.id}>
                 <div

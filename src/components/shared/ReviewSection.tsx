@@ -68,7 +68,7 @@ function ReviewCard({ review }: { review: Review }) {
         <StarRating value={review.rating} readonly size={14} />
         <span className="text-xs text-muted-foreground ml-auto">
           {new Date(review.createdAt).toLocaleDateString(
-            lang === "ru" ? "ru-RU" : lang === "kk" ? "kk-KZ" : "en-US"
+            ({ ru: "ru-RU", kk: "kk-KZ", ko: "ko-KR", en: "en-US" })[lang]
           )}
         </span>
       </div>

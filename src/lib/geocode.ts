@@ -1,15 +1,16 @@
-import { ASTANA_BOUNDS } from "@/lib/constants";
+import { CITIES, type City } from "@/lib/cities";
 import type { Lang, LatLng } from "@/types";
 
 // OpenStreetMap's Nominatim: free, but its usage policy forbids
 // search-as-you-type, so only call this on an explicit submit.
-export async function geocodeAddress(query: string, lang: Lang): Promise<LatLng | null> {
+export async function geocodeAddress(query: string, lang: Lang, city: City): Promise<LatLng | null> {
+  const { bounds, countryCode } = CITIES[city];
   const params = new URLSearchParams({
     q: query,
     format: "json",
     limit: "1",
-    countrycodes: "kz",
-    viewbox: `${ASTANA_BOUNDS.west},${ASTANA_BOUNDS.north},${ASTANA_BOUNDS.east},${ASTANA_BOUNDS.south}`,
+    countrycodes: countryCode,
+    viewbox: `${bounds.west},${bounds.north},${bounds.east},${bounds.south}`,
     bounded: "1",
     "accept-language": lang,
   });

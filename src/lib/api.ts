@@ -1,3 +1,5 @@
+import { cityOf, type City } from "@/lib/cities";
+import { getSeoulPoints, isSeoulSlug } from "@/lib/seoul";
 import type {
   Location,
   SubmitLocationPayload,
@@ -64,9 +66,10 @@ function toLocation(r: any): Location {
     slug: r.slug,
     category: r.category,
     verified: r.verified,
-    name: { ru: r.nameRu, en: r.nameEn, kk: r.nameKk },
-    description: { ru: r.descriptionRu, en: r.descriptionEn, kk: r.descriptionKk },
-    address: { ru: r.addressRu, en: r.addressEn, kk: r.addressKk },
+    // The database has no Korean columns; Korean readers get the English text.
+    name: { ru: r.nameRu, en: r.nameEn, kk: r.nameKk, ko: r.nameEn },
+    description: { ru: r.descriptionRu, en: r.descriptionEn, kk: r.descriptionKk, ko: r.descriptionEn },
+    address: { ru: r.addressRu, en: r.addressEn, kk: r.addressKk, ko: r.addressEn },
     position: { lat: r.lat, lng: r.lng },
     materials: r.materials,
     schedule: {
@@ -81,13 +84,24 @@ function toLocation(r: any): Location {
   };
 }
 
-export async function getLocations(): Promise<Location[]> {
-  const raw = await apiFetch<unknown[]>("/locations");
-  return raw.map(toLocation);
+export async function getLocations(city: City): Promise<Location[]> {
+  const fromApi = async (options?: RequestInit) =>
+    (await apiFetch<unknown[]>("/locations", options))
+      .map(toLocation)
+      .filter((l) => cityOf(l.position) === city);
+  if (city !== "seoul") return fromApi();
+  // shortcut: user-submitted Seoul points are skipped if the API takes over 4 s (it sleeps
+  // on the free plan); move the district points into the database to drop the race.
+  const [points, submitted] = await Promise.all([
+    getSeoulPoints(),
+    fromApi({ signal: AbortSignal.timeout(4_000) }).catch(() => []),
+  ]);
+  return [...points, ...submitted];
 }
 
 // null = no such point. Any other failure throws, so the page can offer a retry.
 export async function getLocationBySlug(slug: string): Promise<Location | null> {
+  if (isSeoulSlug(slug)) return (await getSeoulPoints()).find((l) => l.slug === slug) ?? null;
   try {
     return toLocation(await apiFetch<unknown>(`/locations/${slug}`));
   } catch (err) {

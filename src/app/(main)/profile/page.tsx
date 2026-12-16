@@ -11,7 +11,7 @@ import { getMyActivity, type MyActivity } from "@/lib/api";
 import type { Lang } from "@/types";
 
 function localeFor(lang: Lang) {
-  return lang === "ru" ? "ru-RU" : lang === "kk" ? "kk-KZ" : "en-US";
+  return ({ ru: "ru-RU", kk: "kk-KZ", ko: "ko-KR", en: "en-US" })[lang];
 }
 
 function pickName(

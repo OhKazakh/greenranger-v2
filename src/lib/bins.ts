@@ -1,6 +1,12 @@
 import type { WasteClass } from "@/lib/classify";
 import type { MaterialType } from "@/types";
 
+// Seoul's bin names and rules (seoul.bins / seoul.rules in src/i18n) follow:
+//   https://news.seoul.go.kr/env/archives/564022  city-wide separation standard, Aug 2025
+//   https://mediahub.seoul.go.kr/archives/2000154 clear PET, food-waste preparation, Jan 2021
+//   https://mediahub.seoul.go.kr/archives/1164880 small appliances, broken glass, Jun 2018
+// No official page was found for the food-waste bin itself or for leaves and plants,
+// so those two tell the user to check with their district.
 export const BINS = [
   "paper",
   "plastic",

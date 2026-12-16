@@ -1,75 +1,65 @@
 import type { MaterialMeta, MaterialType } from "@/types";
 
-// Astana map defaults
-export const ASTANA_CENTER = { lat: 51.1282, lng: 71.4306 } as const;
-export const ASTANA_DEFAULT_ZOOM = 12;
-export const ASTANA_BOUNDS = {
-  north: 51.32,
-  south: 50.95,
-  east: 71.65,
-  west: 71.15,
-} as const;
-
 // Material display metadata
 // color = Tailwind bg-* class used for badges
 export const MATERIALS: Record<MaterialType, MaterialMeta> = {
   plastic: {
     id: "plastic",
-    label: { ru: "Пластик", en: "Plastic", kk: "Пластик" },
+    label: { ru: "Пластик", en: "Plastic", kk: "Пластик", ko: "플라스틱" },
     color: "bg-blue-600",
     icon: "♳",
   },
   paper: {
     id: "paper",
-    label: { ru: "Бумага", en: "Paper", kk: "Қағаз" },
+    label: { ru: "Бумага", en: "Paper", kk: "Қағаз", ko: "종이" },
     color: "bg-yellow-500",
     icon: "📄",
   },
   glass: {
     id: "glass",
-    label: { ru: "Стекло", en: "Glass", kk: "Шыны" },
+    label: { ru: "Стекло", en: "Glass", kk: "Шыны", ko: "유리" },
     color: "bg-cyan-700",
     icon: "🫙",
   },
   metal: {
     id: "metal",
-    label: { ru: "Металл", en: "Metal", kk: "Металл" },
+    label: { ru: "Металл", en: "Metal", kk: "Металл", ko: "금속" },
     color: "bg-gray-600",
     icon: "⚙️",
   },
   aluminium: {
     id: "aluminium",
-    label: { ru: "Алюминий", en: "Aluminium", kk: "Алюминий" },
+    label: { ru: "Алюминий", en: "Aluminium", kk: "Алюминий", ko: "알루미늄" },
     color: "bg-slate-400",
     icon: "🥫",
   },
   bottles: {
     id: "bottles",
-    label: { ru: "Бутылки", en: "Bottles", kk: "Бөтелкелер" },
+    label: { ru: "Бутылки", en: "Bottles", kk: "Бөтелкелер", ko: "병" },
     color: "bg-emerald-700",
     icon: "🍾",
   },
   clothes: {
     id: "clothes",
-    label: { ru: "Одежда", en: "Clothes", kk: "Киім" },
+    label: { ru: "Одежда", en: "Clothes", kk: "Киім", ko: "의류" },
     color: "bg-purple-700",
     icon: "👕",
   },
   electronics: {
     id: "electronics",
-    label: { ru: "Электроника", en: "Electronics", kk: "Электроника" },
+    label: { ru: "Электроника", en: "Electronics", kk: "Электроника", ko: "전자제품" },
     color: "bg-orange-700",
     icon: "📱",
   },
   batteries: {
     id: "batteries",
-    label: { ru: "Батарейки", en: "Batteries", kk: "Батареялар" },
+    label: { ru: "Батарейки", en: "Batteries", kk: "Батареялар", ko: "건전지" },
     color: "bg-red-700",
     icon: "🔋",
   },
   industrial: {
     id: "industrial",
-    label: { ru: "Пром. отходы", en: "Industrial", kk: "Өнеркәсіп қалдықтары" },
+    label: { ru: "Пром. отходы", en: "Industrial", kk: "Өнеркәсіп қалдықтары", ko: "산업폐기물" },
     color: "bg-zinc-600",
     icon: "🏭",
   },

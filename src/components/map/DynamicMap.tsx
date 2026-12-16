@@ -11,6 +11,7 @@
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCity } from "@/context/useCity";
 
 const MapContainer = dynamic(
   () => import("@/components/map/MapContainer"),
@@ -29,9 +30,11 @@ const MapContainer = dynamic(
 
 // Suspense is required because MapContainer uses useSearchParams()
 export function DynamicMap() {
+  // Keyed by city: switching cities starts the map over with that city's points and bounds.
+  const city = useCity();
   return (
     <Suspense>
-      <MapContainer />
+      <MapContainer key={city} />
     </Suspense>
   );
 }

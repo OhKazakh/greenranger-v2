@@ -8,6 +8,7 @@ const LANGS: { code: Lang; label: string }[] = [
   { code: "en", label: "EN" },
   { code: "ru", label: "РУ" },
   { code: "kk", label: "ҚАЗ" },
+  { code: "ko", label: "한" },
 ];
 
 export function LanguageSwitcher() {

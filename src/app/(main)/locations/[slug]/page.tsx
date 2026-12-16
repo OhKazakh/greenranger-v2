@@ -13,6 +13,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MaterialBadge } from "@/components/shared/MaterialBadge";
 import { useLang } from "@/context/LangContext";
 import { getLocationBySlug } from "@/lib/api";
+import { setCity } from "@/context/useCity";
+import { cityOf } from "@/lib/cities";
+import { isSeoulSlug } from "@/lib/seoul";
 import { wikimediaFilePage } from "@/lib/utils";
 import type { Location } from "@/types";
 import dynamic from "next/dynamic";
@@ -285,13 +288,17 @@ export default function LocationDetailPage() {
         </div>
       </div>
 
-      {/* Reviews */}
-      <Separator className="mb-6" />
-      <div className="mb-6">
-        <ReviewSection slug={location.slug} />
-      </div>
+      {/* Reviews live in the database, which the Seoul open-data points are not in. */}
+      {!isSeoulSlug(location.slug) && (
+        <>
+          <Separator className="mb-6" />
+          <div className="mb-6">
+            <ReviewSection slug={location.slug} />
+          </div>
+        </>
+      )}
 
-      <ButtonLink href={`/map?focus=${location.slug}`} className="w-full">{t("location.viewOnMap")}</ButtonLink>
+      <ButtonLink href={`/map?focus=${location.slug}`} className="w-full" onClick={() => setCity(cityOf(location.position))}>{t("location.viewOnMap")}</ButtonLink>
     </div>
   );
 }

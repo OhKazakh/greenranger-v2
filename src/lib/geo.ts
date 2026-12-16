@@ -1,4 +1,5 @@
 import type { LatLng, Lang, Location } from "@/types";
+import { cityOf } from "@/lib/cities";
 import { openStatus, type OpenStatus } from "@/lib/hours";
 
 // Great-circle distance between two points in kilometres (haversine).
@@ -17,7 +18,7 @@ export function haversineKm(a: LatLng, b: LatLng): number {
 
 // "650 м" / "1.2 км" (en: "650 m" / "1.2 km")
 export function formatDistance(km: number, lang: Lang): string {
-  const [m, kmUnit] = lang === "en" ? ["m", "km"] : ["м", "км"];
+  const [m, kmUnit] = lang === "en" || lang === "ko" ? ["m", "km"] : ["м", "км"];
   return km < 1 ? `${Math.round(km * 1000)} ${m}` : `${km.toFixed(1)} ${kmUnit}`;
 }
 
@@ -46,7 +47,7 @@ export function nearestOpenFirst(
     .map((location) => ({
       location,
       distanceKm: haversineKm(origin, location.position),
-      status: openStatus(location.schedule, now),
+      status: openStatus(location.schedule, now, cityOf(location.position)),
     }))
     .sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.distanceKm - b.distanceKm)
     .slice(0, count);

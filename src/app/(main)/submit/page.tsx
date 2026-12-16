@@ -12,10 +12,12 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLang, type TKey } from "@/context/LangContext";
+import { useCity } from "@/context/useCity";
+import { CITIES } from "@/lib/cities";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "next-themes";
 import { submitLocation } from "@/lib/api";
-import { MATERIALS, ALL_MATERIALS, ASTANA_CENTER, ASTANA_BOUNDS, MAP_STYLE_LIGHT, MAP_STYLE_DARK } from "@/lib/constants";
+import { MATERIALS, ALL_MATERIALS, MAP_STYLE_LIGHT, MAP_STYLE_DARK } from "@/lib/constants";
 import { MaterialIcon } from "@/components/shared/MaterialIcon";
 import type { MaterialType } from "@/types";
 import { cn } from "@/lib/utils";
@@ -27,7 +29,7 @@ const submitSchema = z.object({
   address: z.string().min(5, "validation.addressMin"),
   description: z.string().min(10, "validation.descMin"),
   materials: z.array(z.string()).min(1, "validation.materialsMin"),
-  phone: z.string().regex(/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/, "validation.phoneFormat").optional().or(z.literal("")),
+  phone: z.string().regex(/^(\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}|(\+82|0)[\d -]{7,15})$/, "validation.phoneFormat").optional().or(z.literal("")),
   website: z.string().url("validation.urlInvalid").optional().or(z.literal("")),
 });
 
@@ -55,6 +57,7 @@ function CoordinatePicker({
 }) {
   const { resolvedTheme } = useTheme();
   const { t } = useLang();
+  const city = useCity();
   const { isLoaded } = useJsApiLoader({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? "",
     libraries: LIBRARIES,
@@ -109,15 +112,16 @@ function CoordinatePicker({
     <div className="h-48 rounded-xl overflow-hidden border border-border relative">
       <style>{rippleKeyframes}</style>
       <GoogleMap
+        key={city}
         mapContainerClassName="w-full h-full"
-        center={value ?? { lat: ASTANA_CENTER.lat, lng: ASTANA_CENTER.lng }}
+        center={value ?? CITIES[city].center}
         zoom={value ? 15 : 12}
         options={{
           disableDefaultUI: true,
           clickableIcons: false,
           gestureHandling: "greedy",
           styles: resolvedTheme === "dark" ? MAP_STYLE_DARK : MAP_STYLE_LIGHT,
-          restriction: { latLngBounds: ASTANA_BOUNDS, strictBounds: false },
+          restriction: { latLngBounds: CITIES[city].bounds, strictBounds: false },
           minZoom: 10,
         }}
         onLoad={(map) => { mapRef.current = map; setMapInstance(map); }}
@@ -177,6 +181,7 @@ function CoordinatePicker({
 
 export default function SubmitPage() {
   const { t, lang } = useLang();
+  const city = useCity();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [submitted, setSubmitted] = useState(false);
   const [pinPos, setPinPos] = useState<{ lat: number; lng: number } | null>(null);
@@ -360,9 +365,10 @@ export default function SubmitPage() {
               <Input
                 id="phone"
                 type="tel"
-                placeholder="+7 (___) ___-__-__"
+                placeholder={city === "seoul" ? "010-0000-0000" : "+7 (___) ___-__-__"}
                 value={field.value ?? ""}
                 onChange={(e) => {
+                  if (city === "seoul") return field.onChange(e.target.value);
                   const digits = e.target.value.replace(/\D/g, "").slice(0, 11);
                   let formatted = "";
                   if (digits.length === 0) {

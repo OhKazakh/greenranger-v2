@@ -13,6 +13,7 @@ import type { Lang } from "@/types";
 import ru from "@/i18n/ru.json";
 import en from "@/i18n/en.json";
 import kk from "@/i18n/kk.json";
+import ko from "@/i18n/ko.json";
 
 //  Type helpers
 type TranslationDict = typeof ru;
@@ -27,7 +28,7 @@ type DotPaths<T, Prefix extends string = ""> = {
 export type TKey = DotPaths<TranslationDict>;
 
 //  Dictionary map
-const DICTS: Record<Lang, TranslationDict> = { ru, en, kk };
+const DICTS: Record<Lang, TranslationDict> = { ru, en, kk, ko };
 const STORAGE_KEY = "gr_lang";
 const DEFAULT_LANG: Lang = "en";
 

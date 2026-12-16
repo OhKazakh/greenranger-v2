@@ -13,10 +13,10 @@ import { MapControls } from "@/components/map/MapControls";
 import { NearestPanel } from "@/components/map/NearestPanel";
 import { WhatIsThis } from "@/components/map/WhatIsThis";
 import { useLang } from "@/context/LangContext";
+import { setCity, useCity } from "@/context/useCity";
+import { CITIES, insideCity } from "@/lib/cities";
+import { isSeoulSlug } from "@/lib/seoul";
 import {
-  ASTANA_CENTER,
-  ASTANA_DEFAULT_ZOOM,
-  ASTANA_BOUNDS,
   MARKER_COLORS,
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
@@ -45,16 +45,9 @@ function clusterIconUrl(): string {
 const LIBRARIES: ("places")[] = [];
 const NEAREST_COUNT = 3;
 
-function insideAstana({ lat, lng }: LatLng): boolean {
-  return (
-    lat >= ASTANA_BOUNDS.south && lat <= ASTANA_BOUNDS.north &&
-    lng >= ASTANA_BOUNDS.west && lng <= ASTANA_BOUNDS.east
-  );
-}
-
-
 export default function MapContainer() {
   const { t, lang } = useLang();
+  const city = useCity();
   const { resolvedTheme } = useTheme();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -95,16 +88,16 @@ export default function MapContainer() {
 
   const mapRef = useRef<google.maps.Map | null>(null);
   // Stable reference — never changes, so GoogleMap never re-applies center on re-render
-  const initialCenter = useMemo(() => ({ lat: ASTANA_CENTER.lat, lng: ASTANA_CENTER.lng }), []);
+  const initialCenter = useMemo(() => ({ ...CITIES[city].center }), [city]);
 
   // Fetch once on mount (retryable on failure)
   // State starts as "loading", so the first fetch sets nothing synchronously.
   const fetchData = useCallback(() => {
-    getLocations()
+    getLocations(city)
       .then(setLocations)
       .catch(() => setLoadFailed(true))
       .finally(() => setIsLoadingData(false));
-  }, []);
+  }, [city]);
 
   const loadData = () => {
     setIsLoadingData(true);
@@ -136,6 +129,8 @@ export default function MapContainer() {
   useEffect(() => {
     const slug = searchParams.get("focus");
     if (!slug || !mapInstance || focusedSlug.current === slug) return;
+    // A shared link to a Seoul point opens Seoul; the map remounts with its points.
+    if (isSeoulSlug(slug) && city !== "seoul") return setCity("seoul");
 
     const target = locations.find((l) => l.slug === slug);
     if (!target) return;
@@ -146,7 +141,7 @@ export default function MapContainer() {
     setSelectedLocation(target);
     mapInstance.panTo({ lat: target.position.lat, lng: target.position.lng });
     mapInstance.setZoom(16);
-  }, [searchParams, mapInstance, locations]);
+  }, [searchParams, mapInstance, locations, city]);
 
   const filtered = useMemo(() => {
     return locations.filter((loc) => {
@@ -208,8 +203,8 @@ export default function MapContainer() {
       ({ coords }) => {
         setLocating(false);
         const pos = { lat: coords.latitude, lng: coords.longitude };
-        if (insideAstana(pos)) focusOrigin(pos);
-        else toast.error(t("nearest.outsideCity"));
+        if (insideCity(pos, city)) focusOrigin(pos);
+        else toast.error(t("nearest.outsideCity", { in: t(`city.${city}In`) }));
       },
       () => {
         setLocating(false);
@@ -217,7 +212,7 @@ export default function MapContainer() {
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
-  }, [locating, focusOrigin, t]);
+  }, [locating, focusOrigin, t, city]);
 
   const togglePicking = () => {
     // Close the mobile drawer so the map underneath can be tapped.
@@ -306,13 +301,13 @@ export default function MapContainer() {
       styles: resolvedTheme === "dark" ? MAP_STYLE_DARK : MAP_STYLE_LIGHT,
       gestureHandling: "greedy",
       restriction: {
-        latLngBounds: ASTANA_BOUNDS,
+        latLngBounds: CITIES[city].bounds,
         strictBounds: false,
       },
       minZoom: 10,
       draggableCursor: picking ? "crosshair" : undefined,
     }),
-    [resolvedTheme, picking]
+    [resolvedTheme, picking, city]
   );
 
   if (loadError) {
@@ -364,7 +359,7 @@ export default function MapContainer() {
         <GoogleMap
           mapContainerClassName="w-full h-full"
           center={initialCenter}
-          zoom={ASTANA_DEFAULT_ZOOM}
+          zoom={CITIES[city].zoom}
           options={mapOptions}
           onLoad={(map) => { mapRef.current = map; setMapInstance(map); }}
           onClick={(e) => {
@@ -431,7 +426,7 @@ export default function MapContainer() {
               if (!map) return;
               const center = cluster.getCenter();
               if (!center) return;
-              const currentZoom = map.getZoom() ?? ASTANA_DEFAULT_ZOOM;
+              const currentZoom = map.getZoom() ?? CITIES[city].zoom;
               const targetZoom = Math.min(currentZoom + 3, 17);
               map.panTo(center);
               // Step zoom with a short delay for a smooth animated feel

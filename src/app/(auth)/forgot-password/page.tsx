@@ -31,7 +31,8 @@ export default function ForgotPasswordPage() {
     try {
       await apiFetch("/auth/forgot-password", {
         method: "POST",
-        body: JSON.stringify({ email, lang }),
+        // The backend writes this email in ru, en or kk only.
+        body: JSON.stringify({ email, lang: lang === "ko" ? "en" : lang }),
       });
       setSent(true);
     } catch {

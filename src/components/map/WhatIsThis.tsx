@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Locate, MapPin, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { useLang } from "@/context/LangContext";
+import { useCity } from "@/context/useCity";
 import { ALL_MATERIALS, MATERIALS } from "@/lib/constants";
 import {
   asksDrinkContainer,
@@ -40,6 +41,7 @@ const chip =
 
 export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onShow }: WhatIsThisProps) {
   const { t, lang } = useLang();
+  const seoul = useCity() === "seoul";
   const [step, setStep] = useState<Step>({ name: "idle" });
   const [preview, setPreview] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -89,7 +91,10 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
   const binAnswer = (bin: Bin) => (
     <p className="text-[12px] text-muted-foreground">
       {t("classify.bin")}
-      <span className="block text-[13px] font-semibold text-foreground">{t(`bins.${bin}`)}</span>
+      <span className="block text-[13px] font-semibold text-foreground">
+        {t(seoul ? `seoul.bins.${bin}` : `bins.${bin}`)}
+      </span>
+      {seoul && <span className="block leading-relaxed text-foreground mt-1">{t(`seoul.rules.${bin}`)}</span>}
     </p>
   );
 
@@ -143,7 +148,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
                 {materialsFor(step.decision.top.cls).length === 0 ? (
                   <div className="mt-2">
                     {binAnswer(binForClass(step.decision.top.cls))}
-                    <p className="text-[12px] text-foreground leading-relaxed mt-1">{t("classify.notAccepted")}</p>
+                    {!seoul && <p className="text-[12px] text-foreground leading-relaxed mt-1">{t("classify.notAccepted")}</p>}
                   </div>
                 ) : (
                   <button
@@ -203,7 +208,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
               <div className="text-[12px] text-foreground leading-relaxed">
                 {binAnswer(step.bin)}
                 {step.materials.length === 0 ? (
-                  <p className="mt-1">{t("classify.notAccepted")}</p>
+                  !seoul && <p className="mt-1">{t("classify.notAccepted")}</p>
                 ) : (
                   <p className="mt-2">
                     {t("classify.showing", {
@@ -221,7 +226,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
                   </>
                 )}
                 {step.materials.length > 0 && hasOrigin && !target && (
-                  <p className="text-muted-foreground mt-1">{t("map.noResults")}</p>
+                  <p className="text-muted-foreground mt-1">{t(seoul ? "seoul.noPoint" : "map.noResults")}</p>
                 )}
                 {step.materials.length > 0 && target && (
                   <div className="mt-2 rounded-lg border border-accent/50 bg-accent/10 p-2">

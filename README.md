@@ -1,6 +1,6 @@
 # GreenRanger
 
-A map of recycling drop-off points in Astana, Kazakhstan.
+A map of recycling drop-off points in Astana, Kazakhstan, and in Seoul, Korea.
 
 Astana has a fair number of places that take plastic, paper, glass, metal and
 electronics — they're just hard to find. Most aren't on any list, opening hours
@@ -21,7 +21,7 @@ them on one map.
 - Details per point: address, hours, phone, what they actually accept
 - User reviews and ratings
 - Anyone can submit a missing point; an admin reviews it before it goes live
-- English, Russian and Kazakh
+- English, Russian, Kazakh and Korean
 - Light and dark themes
 
 ## Stack
@@ -89,6 +89,11 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Every point is checked by hand against 2GIS and company websites before it's
 published. The dataset lives in `backend/prisma/locations.json`.
 If you spot something wrong, the "add a point" form takes corrections too.
+
+Seoul's points are clothing and battery boxes from seven districts' open data,
+not checked by hand. They're in `public/data/seoul-points.json`; the datasets
+are listed in `src/lib/seoul.ts` and the sources for Seoul's separation rules
+in `src/lib/bins.ts`.
 
 ## Running locally
 

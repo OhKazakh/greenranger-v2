@@ -1,4 +1,4 @@
-export type Lang = "ru" | "en" | "kk";
+export type Lang = "ru" | "en" | "kk" | "ko";
 
 export type MaterialType =
   | "plastic"
@@ -25,6 +25,7 @@ export interface I18nString {
   ru: string;
   en: string;
   kk: string;
+  ko: string;
 }
 
 export interface Schedule {

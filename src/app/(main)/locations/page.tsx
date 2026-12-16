@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LocationCard } from "@/components/shared/LocationCard";
 import { FilterPanel } from "@/components/map/FilterPanel";
 import { useLang } from "@/context/LangContext";
+import { useCity } from "@/context/useCity";
 import { getLocations } from "@/lib/api";
 import { haversineKm } from "@/lib/geo";
 import { useFocusTrap } from "@/lib/useFocusTrap";
@@ -32,12 +33,12 @@ function LocationCardSkeleton() {
   );
 }
 
-// Matches a query against a location's names + addresses in all 3 languages.
+// Matches a query against a location's names + addresses in every language.
 function matchesQuery(loc: Location, q: string): boolean {
   if (!q) return true;
   const haystack = [
-    loc.name.ru, loc.name.en, loc.name.kk,
-    loc.address.ru, loc.address.en, loc.address.kk,
+    ...Object.values(loc.name),
+    ...Object.values(loc.address),
   ].join(" ").toLowerCase();
   return haystack.includes(q);
 }
@@ -45,6 +46,7 @@ function matchesQuery(loc: Location, q: string): boolean {
 export default function LocationsPage() {
   const { t, lang } = useLang();
   const router = useRouter();
+  const city = useCity();
 
   const [locations, setLocations] = useState<Location[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -60,11 +62,11 @@ export default function LocationsPage() {
 
   // State starts as "loading", so the first fetch sets nothing synchronously.
   const fetchLocations = useCallback(() => {
-    getLocations()
+    getLocations(city)
       .then(setLocations)
       .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [city]);
 
   const load = () => {
     setIsLoading(true);
@@ -141,7 +143,7 @@ export default function LocationsPage() {
           {t("locations.title")}
         </h1>
         <p className="text-sm text-muted-foreground">
-          {t("locations.subtitle", { count: String(filtered.length) })}
+          {t("locations.subtitle", { count: String(filtered.length), in: t(`city.${city}In`) })}
         </p>
       </div>
 
@@ -282,7 +284,8 @@ export default function LocationsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map((loc) => (
+              {/* shortcut: first 120 cards only (Seoul has 3,500); paginate if people browse past them. */}
+              {filtered.slice(0, 120).map((loc) => (
                 <LocationCard
                   key={loc.id}
                   location={loc}
