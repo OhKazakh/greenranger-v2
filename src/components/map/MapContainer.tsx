@@ -23,7 +23,7 @@ import {
   ALL_MATERIALS,
 } from "@/lib/constants";
 import { getLocations } from "@/lib/api";
-import { nearestOpenFirst } from "@/lib/geo";
+import { nearestOpenFirst, photoTarget } from "@/lib/geo";
 import { pinIconUrl, pinSize } from "@/lib/pins";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import type { LatLng, Location, MaterialType, LocationCategory } from "@/types";
@@ -240,6 +240,11 @@ export default function MapContainer() {
 
   // After a photo sets the filter, frame the origin and its new nearest points.
   const [photoApplied, setPhotoApplied] = useState(0);
+  const [photoMaterials, setPhotoMaterials] = useState<MaterialType[]>([]);
+  const target = useMemo(
+    () => photoTarget(origin, locations, photoMaterials),
+    [origin, locations, photoMaterials]
+  );
   useEffect(() => {
     if (!photoApplied || !origin || nearest.length === 0 || !mapRef.current) return;
     const bounds = new google.maps.LatLngBounds(origin);
@@ -251,10 +256,30 @@ export default function MapContainer() {
   const applyPhotoMaterials = useCallback((materials: MaterialType[]) => {
     setSelectedMaterials(materials);
     setSelectedCategory("all");
+    setPhotoMaterials(materials);
     setPhotoApplied((n) => n + 1);
   }, []);
 
-  const whatIsThis = <WhatIsThis hasOrigin={origin !== null} onApply={applyPhotoMaterials} />;
+  // Changing the filters by hand ends the photo's highlight.
+  const changeMaterials = (materials: MaterialType[]) => {
+    setSelectedMaterials(materials);
+    setPhotoMaterials([]);
+  };
+  const changeCategory = (category: LocationCategory | "all") => {
+    setSelectedCategory(category);
+    setPhotoMaterials([]);
+  };
+
+  const whatIsThis = (
+    <WhatIsThis
+      hasOrigin={origin !== null}
+      target={target}
+      onApply={applyPhotoMaterials}
+      onReset={() => setPhotoMaterials([])}
+      onLocate={locateUser}
+      onShow={() => target && handleMarkerClick(target.location)}
+    />
+  );
 
   const nearestPanel = (
     <NearestPanel
@@ -324,8 +349,8 @@ export default function MapContainer() {
           <FilterPanel
             selectedMaterials={selectedMaterials}
             selectedCategory={selectedCategory}
-            onMaterialsChange={setSelectedMaterials}
-            onCategoryChange={setSelectedCategory}
+            onMaterialsChange={changeMaterials}
+            onCategoryChange={changeCategory}
           />
         </div>
         <div className="px-4 pb-4 mt-auto">
@@ -358,6 +383,23 @@ export default function MapContainer() {
                 fillColor: MARKER_COLORS.user,
                 fillOpacity: 1,
                 strokeColor: "#ffffff",
+                strokeWeight: 2.5,
+              }}
+            />
+          )}
+          {/* Outside the clusterer, so the highlighted point is never hidden in a cluster. */}
+          {target && (
+            <Marker
+              position={target.location.position}
+              title={target.location.name[lang]}
+              zIndex={1100}
+              clickable={false}
+              icon={{
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: 26,
+                fillColor: MARKER_COLORS.user,
+                fillOpacity: 0.25,
+                strokeColor: MARKER_COLORS.user,
                 strokeWeight: 2.5,
               }}
             />
@@ -573,8 +615,8 @@ export default function MapContainer() {
                 <FilterPanel
                   selectedMaterials={selectedMaterials}
                   selectedCategory={selectedCategory}
-                  onMaterialsChange={setSelectedMaterials}
-                  onCategoryChange={setSelectedCategory}
+                  onMaterialsChange={changeMaterials}
+                  onCategoryChange={changeCategory}
                 />
               </div>
             </div>

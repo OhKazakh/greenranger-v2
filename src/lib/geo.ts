@@ -60,3 +60,16 @@ export function directionsUrl(from: LatLng, to: LatLng): string {
   });
   return `https://www.google.com/maps/dir/?${params}`;
 }
+
+// The point to highlight for an item: the nearest one that takes any of its materials,
+// open ones first. Nothing to highlight until we know where the user is.
+export function photoTarget(
+  origin: LatLng | null,
+  locations: Location[],
+  materials: Location["materials"],
+  now = new Date()
+): NearbyLocation | null {
+  if (!origin || materials.length === 0) return null;
+  const matching = locations.filter((l) => materials.some((m) => l.materials.includes(m)));
+  return nearestOpenFirst(origin, matching, 1, now)[0] ?? null;
+}

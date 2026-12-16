@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nearestOpenFirst } from "@/lib/geo";
+import { nearestOpenFirst, photoTarget } from "@/lib/geo";
 import type { Location, Schedule } from "@/types";
 
 const point = (id: string, lat: number, schedule: Schedule | null) =>
@@ -24,5 +24,22 @@ describe("nearestOpenFirst", () => {
     const hours = { weekdays: "09:00–18:00", saturday: null, sunday: null };
     const ranked = nearestOpenFirst(origin, [point("far", 51.3, hours), point("near", 51.12, hours)], 2, noon);
     expect(ranked.map((r) => r.location.id)).toEqual(["near", "far"]);
+  });
+});
+
+describe("photoTarget", () => {
+  const point = (id: string, lat: number, materials: Location["materials"]) =>
+    ({ id, position: { lat, lng: 71.43 }, materials, schedule: null }) as unknown as Location;
+  const here = { lat: 51.1, lng: 71.43 };
+  const points = [point("glass-near", 51.101, ["glass"]), point("paper-far", 51.2, ["paper"]), point("paper-near", 51.11, ["paper"])];
+
+  it("picks the nearest point that takes the material, not the nearest point", () => {
+    expect(photoTarget(here, points, ["paper"])?.location.id).toBe("paper-near");
+  });
+
+  it("has nothing to highlight without a position, a material or a matching point", () => {
+    expect(photoTarget(null, points, ["paper"])).toBeNull();
+    expect(photoTarget(here, points, [])).toBeNull();
+    expect(photoTarget(here, points, ["batteries"])).toBeNull();
   });
 });

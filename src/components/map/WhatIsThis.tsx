@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, RotateCcw } from "lucide-react";
+import { Camera, Locate, MapPin, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { useLang } from "@/context/LangContext";
 import { ALL_MATERIALS, MATERIALS } from "@/lib/constants";
@@ -13,6 +13,8 @@ import {
   type WasteClass,
 } from "@/lib/classify";
 import { classifyPhoto, loadWasteModel } from "@/lib/wasteModel";
+import { binForClass, binForMaterial, type Bin } from "@/lib/bins";
+import { formatDistance, type NearbyLocation } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 import type { MaterialType } from "@/types";
 
@@ -22,17 +24,21 @@ type Step =
   | { name: "result"; decision: Decision }
   | { name: "drink"; cls: WasteClass }
   | { name: "pickMaterial" }
-  | { name: "done"; materials: MaterialType[]; label: string };
+  | { name: "done"; materials: MaterialType[]; bin: Bin };
 
 interface WhatIsThisProps {
   hasOrigin: boolean;
+  target: NearbyLocation | null;
   onApply: (materials: MaterialType[]) => void;
+  onReset: () => void;
+  onLocate: () => void;
+  onShow: () => void;
 }
 
 const chip =
   "text-[12px] px-2.5 py-1.5 rounded-lg border border-border text-foreground hover:border-accent/50 hover:bg-muted transition-colors";
 
-export function WhatIsThis({ hasOrigin, onApply }: WhatIsThisProps) {
+export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onShow }: WhatIsThisProps) {
   const { t, lang } = useLang();
   const [step, setStep] = useState<Step>({ name: "idle" });
   const [preview, setPreview] = useState<string | null>(null);
@@ -72,17 +78,25 @@ export function WhatIsThis({ hasOrigin, onApply }: WhatIsThisProps) {
 
   const chooseClass = (cls: WasteClass) => {
     if (asksDrinkContainer(cls)) setStep({ name: "drink", cls });
-    else finish(materialsFor(cls), classLabel(cls));
+    else finish(materialsFor(cls), binForClass(cls));
   };
 
-  const finish = (materials: MaterialType[], label: string) => {
-    setStep({ name: "done", materials, label });
+  const finish = (materials: MaterialType[], bin: Bin) => {
+    setStep({ name: "done", materials, bin });
     if (materials.length > 0) onApply(materials);
   };
+
+  const binAnswer = (bin: Bin) => (
+    <p className="text-[12px] text-muted-foreground">
+      {t("classify.bin")}
+      <span className="block text-[13px] font-semibold text-foreground">{t(`bins.${bin}`)}</span>
+    </p>
+  );
 
   const reset = () => {
     setPreview(null);
     setStep({ name: "idle" });
+    onReset();
   };
 
   return (
@@ -127,7 +141,10 @@ export function WhatIsThis({ hasOrigin, onApply }: WhatIsThisProps) {
                 </p>
                 <p className="text-[11.5px] text-muted-foreground">{percent(step.decision.top.prob)}</p>
                 {materialsFor(step.decision.top.cls).length === 0 ? (
-                  <p className="text-[12px] text-foreground leading-relaxed mt-2">{t("classify.notAccepted")}</p>
+                  <div className="mt-2">
+                    {binAnswer(binForClass(step.decision.top.cls))}
+                    <p className="text-[12px] text-foreground leading-relaxed mt-1">{t("classify.notAccepted")}</p>
+                  </div>
                 ) : (
                   <button
                     onClick={() => step.decision.kind === "confident" && chooseClass(step.decision.top.cls)}
@@ -159,10 +176,10 @@ export function WhatIsThis({ hasOrigin, onApply }: WhatIsThisProps) {
               <>
                 <p className="text-[12.5px] font-semibold text-foreground">{t("classify.drinkQuestion")}</p>
                 <div className="flex gap-1.5 mt-2">
-                  <button onClick={() => finish(materialsFor(step.cls, true), classLabel(step.cls))} className={chip}>
+                  <button onClick={() => finish(materialsFor(step.cls, true), binForClass(step.cls))} className={chip}>
                     {t("classify.yes")}
                   </button>
-                  <button onClick={() => finish(materialsFor(step.cls), classLabel(step.cls))} className={chip}>
+                  <button onClick={() => finish(materialsFor(step.cls), binForClass(step.cls))} className={chip}>
                     {t("classify.no")}
                   </button>
                 </div>
@@ -174,7 +191,7 @@ export function WhatIsThis({ hasOrigin, onApply }: WhatIsThisProps) {
                 <p className="text-[12.5px] font-semibold text-foreground">{t("classify.pickMaterial")}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {ALL_MATERIALS.map((m) => (
-                    <button key={m} onClick={() => finish([m], MATERIALS[m].label[lang])} className={chip}>
+                    <button key={m} onClick={() => finish([m], binForMaterial(m))} className={chip}>
                       {MATERIALS[m].label[lang]}
                     </button>
                   ))}
@@ -183,16 +200,42 @@ export function WhatIsThis({ hasOrigin, onApply }: WhatIsThisProps) {
             )}
 
             {step.name === "done" && (
-              <p className="text-[12px] text-foreground leading-relaxed">
-                {step.materials.length === 0
-                  ? t("classify.notAccepted")
-                  : t("classify.showing", {
+              <div className="text-[12px] text-foreground leading-relaxed">
+                {binAnswer(step.bin)}
+                {step.materials.length === 0 ? (
+                  <p className="mt-1">{t("classify.notAccepted")}</p>
+                ) : (
+                  <p className="mt-2">
+                    {t("classify.showing", {
                       material: step.materials.map((m) => MATERIALS[m].label[lang]).join(", "),
                     })}
-                {step.materials.length > 0 && !hasOrigin && (
-                  <span className="block text-muted-foreground mt-1">{t("classify.setLocation")}</span>
+                  </p>
                 )}
-              </p>
+                {step.materials.length > 0 && !hasOrigin && (
+                  <>
+                    <p className="text-muted-foreground mt-1">{t("classify.setLocation")}</p>
+                    <button onClick={onLocate} className={cn(chip, "mt-2 flex items-center gap-1.5")}>
+                      <Locate className="w-3.5 h-3.5" />
+                      {t("classify.useLocation")}
+                    </button>
+                  </>
+                )}
+                {step.materials.length > 0 && hasOrigin && !target && (
+                  <p className="text-muted-foreground mt-1">{t("map.noResults")}</p>
+                )}
+                {step.materials.length > 0 && target && (
+                  <div className="mt-2 rounded-lg border border-accent/50 bg-accent/10 p-2">
+                    <p className="text-[11px] text-muted-foreground">{t("classify.nearest")}</p>
+                    <p className="font-semibold">
+                      {target.location.name[lang]} · {formatDistance(target.distanceKm, lang)}
+                    </p>
+                    <button onClick={onShow} className={cn(chip, "mt-1.5 flex items-center gap-1.5")}>
+                      <MapPin className="w-3.5 h-3.5" />
+                      {t("classify.showOnMap")}
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
 
             {step.name !== "working" && (

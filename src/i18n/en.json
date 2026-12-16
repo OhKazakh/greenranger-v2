@@ -333,9 +333,25 @@
       "food": "Food waste",
       "vegetation": "Plants and leaves",
       "trash": "Mixed trash"
-    }
+    },
+    "bin": "It goes in",
+    "nearest": "Nearest place that takes it",
+    "showOnMap": "Show on map",
+    "useLocation": "Use my location"
   },
   "footer": {
     "privacy": "Privacy policy"
+  },
+  "bins": {
+    "paper": "Paper and cardboard bin",
+    "plastic": "Plastic bin",
+    "glass": "Glass bin",
+    "metal": "Metal bin",
+    "clothes": "Clothing box",
+    "electronics": "E-waste collection point",
+    "batteries": "Battery box",
+    "special": "Specialised collection",
+    "food": "Food waste",
+    "general": "General waste"
   }
 }

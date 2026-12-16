@@ -15,8 +15,9 @@ them on one map.
 - Sort by distance, and "nearest points": type an address, use your location
   or tap the map to get the three closest points with directions
 - "What is this?": take a photo of an item, a model running in the browser
-  says which material it is, and the map shows the points that take it, open
-  ones first. The photo never leaves the phone
+  says which material it is and which bin it goes in, and the map highlights
+  the nearest point that takes it (open ones first). The photo never leaves
+  the phone
 - Details per point: address, hours, phone, what they actually accept
 - User reviews and ratings
 - Anyone can submit a missing point; an admin reviews it before it goes live
