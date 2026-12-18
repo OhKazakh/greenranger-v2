@@ -44,6 +44,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
   const seoul = useCity() === "seoul";
   const [step, setStep] = useState<Step>({ name: "idle" });
   const [preview, setPreview] = useState<string | null>(null);
+  const [earlier, setEarlier] = useState<Bin[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const modelReady = useRef(false);
 
@@ -99,6 +100,8 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
   );
 
   const reset = () => {
+    // keep the answer for a few photos in a row (a bag of mixed rubbish), most recent first
+    if (step.name === "done") setEarlier((list) => [step.bin, ...list].slice(0, 5));
     setPreview(null);
     setStep({ name: "idle" });
     onReset();
@@ -123,6 +126,12 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
             {t("classify.takePhoto")}
           </button>
           <p className="text-[11px] text-muted-foreground mt-1.5">{t("classify.privacy")}</p>
+          {earlier.length > 0 && (
+            <p className="text-[11px] text-muted-foreground mt-2">
+              {t("classify.earlier")}{" "}
+              {earlier.map((b) => t(seoul ? `seoul.bins.${b}` : `bins.${b}`)).join(" · ")}
+            </p>
+          )}
         </>
       )}
 
@@ -145,6 +154,12 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
                   {t("classify.looksLike", { material: classLabel(step.decision.top.cls) })}
                 </p>
                 <p className="text-[11.5px] text-muted-foreground">{percent(step.decision.top.prob)}</p>
+                <button
+                  onClick={() => setStep({ name: "pickMaterial" })}
+                  className="mt-1 text-[11px] text-muted-foreground underline hover:text-foreground"
+                >
+                  {t("classify.notRight")}
+                </button>
                 {materialsFor(step.decision.top.cls).length === 0 ? (
                   <div className="mt-2">
                     {binAnswer(binForClass(step.decision.top.cls))}

@@ -304,6 +304,8 @@
     "outsideCity": "Looks like you're not {{in}} right now. You can change the city in the menu."
   },
   "classify": {
+    "notRight": "Not right?",
+    "earlier": "Earlier:",
     "title": "What is this?",
     "hint": "Take or choose a photo of one item. I'll show which points take it.",
     "takePhoto": "Take or choose a photo",
