@@ -23,7 +23,7 @@ export const IsPassword = () =>
     Matches(/\d/u, { message: PASSWORD_MESSAGE }),
   );
 
-export const EMAIL_LANGS = ['ru', 'en', 'kk'] as const;
+export const EMAIL_LANGS = ['ru', 'en', 'kk', 'ko'] as const;
 export type EmailLang = (typeof EMAIL_LANGS)[number];
 
 export class ForgotPasswordDto {

@@ -66,6 +66,7 @@
     "title": "All recycling points",
     "subtitle": "{{count}} points {{in}}",
     "search": "Search by name or address...",
+    "showMore": "Show more ({{count}} left)",
     "noResults": "Nothing found. Try changing the filters.",
     "nearMe": "Near me",
     "loadError": "Failed to load data"

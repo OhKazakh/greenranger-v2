@@ -93,7 +93,7 @@ export default function MapContainer() {
   // Fetch once on mount (retryable on failure)
   // State starts as "loading", so the first fetch sets nothing synchronously.
   const fetchData = useCallback(() => {
-    getLocations(city)
+    getLocations(city, setLocations)
       .then(setLocations)
       .catch(() => setLoadFailed(true))
       .finally(() => setIsLoadingData(false));
@@ -391,7 +391,8 @@ export default function MapContainer() {
               clickable={false}
               icon={{
                 path: google.maps.SymbolPath.CIRCLE,
-                scale: 26,
+                scale: 24,
+                anchor: new google.maps.Point(0, 1.15), // centre the ring on the pin body, not its tip
                 fillColor: MARKER_COLORS.user,
                 fillOpacity: 0.25,
                 strokeColor: MARKER_COLORS.user,

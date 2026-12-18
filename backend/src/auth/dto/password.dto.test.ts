@@ -29,13 +29,14 @@ describe('forgot password language', () => {
     validateSync(plainToInstance(ForgotPasswordDto, { email: 'a@b.kz', lang }))
       .length;
 
-  it('allows ru, en, kk and no language, nothing else', () => {
+  it('allows ru, en, kk, ko and no language, nothing else', () => {
     expect([
       errors('ru'),
       errors('en'),
       errors('kk'),
+      errors('ko'),
       errors(undefined),
-    ]).toEqual([0, 0, 0, 0]);
+    ]).toEqual([0, 0, 0, 0, 0]);
     expect(errors('de')).toBeGreaterThan(0);
   });
 });

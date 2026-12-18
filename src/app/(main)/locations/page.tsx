@@ -33,6 +33,8 @@ function LocationCardSkeleton() {
   );
 }
 
+const PAGE = 120;
+
 // Matches a query against a location's names + addresses in every language.
 function matchesQuery(loc: Location, q: string): boolean {
   if (!q) return true;
@@ -43,7 +45,12 @@ function matchesQuery(loc: Location, q: string): boolean {
   return haystack.includes(q);
 }
 
+// Keyed by city, so filters and search from one city never carry over to the other.
 export default function LocationsPage() {
+  return <LocationsView key={useCity()} />;
+}
+
+function LocationsView() {
   const { t, lang } = useLang();
   const router = useRouter();
   const city = useCity();
@@ -58,11 +65,12 @@ export default function LocationsPage() {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [userPos, setUserPos] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState(false);
+  const [shown, setShown] = useState(PAGE);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // State starts as "loading", so the first fetch sets nothing synchronously.
   const fetchLocations = useCallback(() => {
-    getLocations(city)
+    getLocations(city, setLocations)
       .then(setLocations)
       .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false));
@@ -284,8 +292,7 @@ export default function LocationsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* shortcut: first 120 cards only (Seoul has 3,500); paginate if people browse past them. */}
-              {filtered.slice(0, 120).map((loc) => (
+              {filtered.slice(0, shown).map((loc) => (
                 <LocationCard
                   key={loc.id}
                   location={loc}
@@ -293,6 +300,14 @@ export default function LocationsPage() {
                 />
               ))}
             </div>
+          )}
+          {filtered.length > shown && (
+            <button
+              onClick={() => setShown(shown + PAGE)}
+              className="mx-auto mt-6 block rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
+            >
+              {t("locations.showMore", { count: filtered.length - shown })}
+            </button>
           )}
         </div>
       </div>

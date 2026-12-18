@@ -49,3 +49,29 @@ describe("apiFetch while the backend wakes up", () => {
     expect(notFound).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("getLocations in Seoul", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("returns the district points at once and passes user points on when the API answers", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/seoul", () => ({
+      isSeoulSlug: () => false,
+      getSeoulPoints: async () => [{ id: "seoul-1" }],
+    }));
+    let answer!: (r: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((r) => (answer = r))));
+    const { getLocations } = await import("@/lib/api");
+    const onLate = vi.fn();
+
+    expect(await getLocations("seoul", onLate)).toEqual([{ id: "seoul-1" }]);
+    expect(onLate).not.toHaveBeenCalled();
+
+    answer(json(200, [{ id: "u1", slug: "p-x", category: "kiosk", lat: 37.5, lng: 127, materials: [] }]));
+    await vi.waitFor(() => expect(onLate).toHaveBeenCalled());
+    expect(onLate.mock.calls[0][0].map((l: { id: string }) => l.id)).toEqual(["seoul-1", "u1"]);
+  });
+});

@@ -80,7 +80,8 @@ export class LocationsService {
       .trim()
       .replace(/\s+/g, '-')
       .slice(0, 40);
-    const slug = `${base}-${Date.now()}`;
+    // "seoul-" is the prefix of the built-in Seoul points; a user point must not look like one.
+    const slug = `p-${base}-${Date.now()}`;
 
     return this.prisma.location.create({
       data: {

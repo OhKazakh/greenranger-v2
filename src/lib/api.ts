@@ -84,19 +84,19 @@ function toLocation(r: any): Location {
   };
 }
 
-export async function getLocations(city: City): Promise<Location[]> {
+// Seoul: the district points come back at once; user-submitted ones (the API can take a
+// while to wake up) are passed to onLate when they arrive, merged into the full list.
+export async function getLocations(city: City, onLate?: (all: Location[]) => void): Promise<Location[]> {
   const fromApi = async (options?: RequestInit) =>
     (await apiFetch<unknown[]>("/locations", options))
       .map(toLocation)
       .filter((l) => cityOf(l.position) === city);
   if (city !== "seoul") return fromApi();
-  // shortcut: user-submitted Seoul points are skipped if the API takes over 4 s (it sleeps
-  // on the free plan); move the district points into the database to drop the race.
-  const [points, submitted] = await Promise.all([
-    getSeoulPoints(),
-    fromApi({ signal: AbortSignal.timeout(4_000) }).catch(() => []),
-  ]);
-  return [...points, ...submitted];
+  const points = await getSeoulPoints();
+  fromApi()
+    .then((submitted) => submitted.length > 0 && onLate?.([...points, ...submitted]))
+    .catch(() => {}); // the district points are enough to show; the Astana-side API may be down
+  return points;
 }
 
 // null = no such point. Any other failure throws, so the page can offer a retry.

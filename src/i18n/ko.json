@@ -66,6 +66,7 @@
     "title": "모든 수거 장소",
     "subtitle": "{{in}} {{count}}곳",
     "search": "이름 또는 주소로 검색...",
+    "showMore": "더 보기 ({{count}}개 남음)",
     "noResults": "검색 결과가 없습니다. 필터를 바꿔 보세요.",
     "nearMe": "내 주변",
     "loadError": "데이터를 불러오지 못했습니다"
