@@ -13,14 +13,17 @@ import type { I18nString, Location, MaterialType } from "@/types";
 //   15127131 Gangnam-gu    file of 2024-03-11
 //   15127304 Jungnang-gu   file of 2024-03-19
 //   15127036 Seongbuk-gu   file of 2024-03-07
+//   15105196 Yangcheon-gu  file of 2026-09-04
+//   15106473 Yeongdeungpo-gu file of 2026-09-18
 // Battery and fluorescent lamp boxes:
 //   15038000 Jungnang-gu   file of 2026-01-31 (KOGL type 1: attribution required)
 //   15038083 Seongbuk-gu   file of 2019-08-23 (no usage restrictions; old)
 //
-// The other 16 districts are not included yet.
+// The other 14 districts are not included yet. Jongno, Guro, Seocho and others publish
+// addresses without coordinates (or forbid changes, KOGL type 4); they need a geocoder.
 
 type Kind = "clothes" | "batteries";
-type District = "songpa" | "gangdong" | "seongdong" | "dongjak" | "gangnam" | "jungnang" | "seongbuk";
+type District = "songpa" | "gangdong" | "seongdong" | "dongjak" | "gangnam" | "jungnang" | "seongbuk" | "yangcheon" | "yeongdeungpo";
 export type SeoulRow = [id: string, kind: Kind, district: District, address: string, lat: number, lng: number];
 
 const DISTRICTS: Record<District, I18nString> = {
@@ -31,6 +34,8 @@ const DISTRICTS: Record<District, I18nString> = {
   gangnam: { en: "Gangnam-gu", ko: "강남구", ru: "Каннамгу", kk: "Каннамгу" },
   jungnang: { en: "Jungnang-gu", ko: "중랑구", ru: "Чуннангу", kk: "Чуннангу" },
   seongbuk: { en: "Seongbuk-gu", ko: "성북구", ru: "Сонбукку", kk: "Сонбукку" },
+  yangcheon: { en: "Yangcheon-gu", ko: "양천구", ru: "Янчхонгу", kk: "Янчхонгу" },
+  yeongdeungpo: { en: "Yeongdeungpo-gu", ko: "영등포구", ru: "Ёндынпхогу", kk: "Ёндынпхогу" },
 };
 
 const KINDS: Record<Kind, { materials: MaterialType[]; name: I18nString; description: I18nString }> = {
