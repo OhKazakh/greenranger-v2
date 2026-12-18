@@ -100,9 +100,9 @@
       "aluminium",
       "bottles"
     ],
-    "scheduleWeekdays": "09:30–19:00",
+    "scheduleWeekdays": "09:30–19:00; closed Mon",
     "scheduleSaturday": "09:30–19:00",
-    "scheduleSunday": null,
+    "scheduleSunday": "09:30–19:00",
     "phone": "+7 701 351-37-00",
     "website": null,
     "photos": []
@@ -187,7 +187,7 @@
       "metal",
       "bottles"
     ],
-    "scheduleWeekdays": "09:30–19:00",
+    "scheduleWeekdays": "09:30–19:00; closed Mon",
     "scheduleSaturday": "09:30–19:00",
     "scheduleSunday": "09:30–19:00",
     "phone": "+7 701 351 37 00",
@@ -216,9 +216,9 @@
       "aluminium",
       "bottles"
     ],
-    "scheduleWeekdays": "09:30–19:00",
+    "scheduleWeekdays": "09:30–19:00; closed Mon",
     "scheduleSaturday": "09:30–19:00",
-    "scheduleSunday": null,
+    "scheduleSunday": "09:30–19:00",
     "phone": "+7 701 351-37-00",
     "website": null,
     "photos": []
@@ -470,7 +470,7 @@
       "bottles",
       "clothes"
     ],
-    "scheduleWeekdays": "10:00–19:00",
+    "scheduleWeekdays": "10:00–19:00; closed Mon",
     "scheduleSaturday": "10:00–19:00",
     "scheduleSunday": "10:00–14:00",
     "phone": "+7 700 503-33-03",
@@ -530,7 +530,7 @@
       "aluminium",
       "bottles"
     ],
-    "scheduleWeekdays": "10:00–19:00",
+    "scheduleWeekdays": "10:00–19:00; closed Mon",
     "scheduleSaturday": "10:00–19:00",
     "scheduleSunday": "10:00–19:00",
     "phone": null,
@@ -590,7 +590,7 @@
       "bottles",
       "clothes"
     ],
-    "scheduleWeekdays": "09:00–20:00",
+    "scheduleWeekdays": "09:00–20:00; closed Mon",
     "scheduleSaturday": "09:00–18:00",
     "scheduleSunday": "09:00–18:00",
     "phone": "+7 700 503-33-03",

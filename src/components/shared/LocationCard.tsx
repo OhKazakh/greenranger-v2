@@ -3,6 +3,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button-link";
 import { MaterialBadge } from "@/components/shared/MaterialBadge";
 import { useLang } from "@/context/LangContext";
+import { weekdaysText } from "@/lib/hours";
 import { formatDistance } from "@/lib/geo";
 import type { Location } from "@/types";
 import { cn } from "@/lib/utils";
@@ -72,7 +73,7 @@ export function LocationCard({ location, compact = false, distanceKm = null }: L
         {todaySchedule && !compact && (
           <p className="flex items-center gap-1 text-xs text-muted-foreground mb-3">
             <Clock className="w-3.5 h-3.5 shrink-0" />
-            {t("location.weekdays")}: {todaySchedule}
+            {t("location.weekdays")}: {weekdaysText(todaySchedule, lang, t)}
           </p>
         )}
 

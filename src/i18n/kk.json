@@ -37,6 +37,7 @@
     "searchAndFilters": "Іздеу және сүзгілер"
   },
   "location": {
+    "closedOn": "демалыс: {{day}}",
     "share": "Бөлісу",
     "report": "Мәселе туралы хабарлау",
     "linkCopied": "Сілтеме көшірілді",

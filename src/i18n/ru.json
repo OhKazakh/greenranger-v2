@@ -37,6 +37,7 @@
     "searchAndFilters": "Поиск и фильтры"
   },
   "location": {
+    "closedOn": "закрыто: {{day}}",
     "share": "Поделиться",
     "report": "Сообщить о проблеме",
     "linkCopied": "Ссылка скопирована",

@@ -1,4 +1,5 @@
 import { CITIES, DEFAULT_CITY, type City } from "@/lib/cities";
+import type { Lang } from "@/types";
 import type { Schedule } from "@/types";
 
 export type OpenStatus = "open" | "closed" | "unknown";
@@ -13,12 +14,35 @@ function cityClock(now: Date, city: City) {
   };
 }
 
+// A weekday closed on one day is written after the hours: "09:30–19:00; closed Mon".
+// That keeps the schedule in the three existing text columns, so no database change.
+const CLOSED_DAY = /;\s*closed\s+(mon|tue|wed|thu|fri)/i;
+const DAY_NUMBER = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5 } as const;
+
+export function splitWeekdays(weekdays: string): { hours: string; closedDay: number | null } {
+  const m = CLOSED_DAY.exec(weekdays);
+  return {
+    hours: weekdays.replace(CLOSED_DAY, "").trim(),
+    closedDay: m ? DAY_NUMBER[m[1].toLowerCase() as keyof typeof DAY_NUMBER] : null,
+  };
+}
+
+// "09:30–19:00 (closed on Monday)" in the visitor's language.
+export function weekdaysText(weekdays: string, lang: Lang, t: (key: "location.closedOn", vars: { day: string }) => string): string {
+  const { hours, closedDay } = splitWeekdays(weekdays);
+  if (closedDay === null) return hours;
+  // 2024-01-01 was a Monday
+  const day = new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, closedDay)));
+  return `${hours} (${t("location.closedOn", { day })})`;
+}
+
 export function todaysHours(schedule: Schedule | null, now = new Date(), city: City = DEFAULT_CITY): string | null {
   if (!schedule) return null;
   const { day } = cityClock(now, city);
   if (day === 0) return schedule.sunday;
   if (day === 6) return schedule.saturday;
-  return schedule.weekdays || null;
+  const { hours, closedDay } = splitWeekdays(schedule.weekdays);
+  return closedDay === day ? null : hours || null;
 }
 
 export function openStatus(schedule: Schedule | null, now = new Date(), city: City = DEFAULT_CITY): OpenStatus {

@@ -37,6 +37,7 @@
     "searchAndFilters": "검색 및 필터"
   },
   "location": {
+    "closedOn": "{{day}} 휴무",
     "share": "공유",
     "report": "문제 신고",
     "linkCopied": "링크를 복사했습니다",

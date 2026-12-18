@@ -13,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MaterialBadge } from "@/components/shared/MaterialBadge";
 import { useLang } from "@/context/LangContext";
+import { weekdaysText } from "@/lib/hours";
 import { getLocationBySlug } from "@/lib/api";
 import { setCity } from "@/context/useCity";
 import { cityOf } from "@/lib/cities";
@@ -176,7 +177,7 @@ export default function LocationDetailPage() {
               <div className="space-y-0.5 text-sm">
                 <p>
                   <span className="text-muted-foreground">{t("location.weekdays")}: </span>
-                  <span className="font-medium">{location.schedule.weekdays}</span>
+                  <span className="font-medium">{weekdaysText(location.schedule.weekdays, lang, t)}</span>
                 </p>
                 {location.schedule.saturday && (
                   <p>

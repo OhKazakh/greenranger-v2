@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Separator } from "@/components/ui/separator";
 import { MaterialBadge } from "@/components/shared/MaterialBadge";
 import { useLang } from "@/context/LangContext";
+import { weekdaysText } from "@/lib/hours";
 import { cn, wikimediaFilePage } from "@/lib/utils";
 import type { Location } from "@/types";
 
@@ -149,7 +150,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
                 <div className="flex items-center gap-2 text-sm">
                   <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                   <span className="text-muted-foreground">{t("location.weekdays")}:</span>
-                  <span className="font-medium">{shown.schedule.weekdays}</span>
+                  <span className="font-medium">{weekdaysText(shown.schedule.weekdays, lang, t)}</span>
                 </div>
                 {shown.schedule.saturday && (
                   <div className="flex items-center gap-2 text-sm ml-5">

@@ -37,6 +37,7 @@
     "searchAndFilters": "Search & filters"
   },
   "location": {
+    "closedOn": "closed on {{day}}",
     "share": "Share",
     "report": "Report a problem",
     "linkCopied": "Link copied",
