@@ -90,7 +90,7 @@ Every point is checked by hand against 2GIS and company websites before it's
 published. The dataset lives in `backend/prisma/locations.json`.
 If you spot something wrong, the "add a point" form takes corrections too.
 
-Seoul's points are clothing and battery boxes from seven districts' open data,
+Seoul's points are clothing and battery boxes from nine districts' open data,
 not checked by hand. They're in `public/data/seoul-points.json`; the datasets
 are listed in `src/lib/seoul.ts` and the sources for Seoul's separation rules
 in `src/lib/bins.ts`.
