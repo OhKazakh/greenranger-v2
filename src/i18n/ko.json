@@ -37,6 +37,9 @@
     "searchAndFilters": "검색 및 필터"
   },
   "location": {
+    "share": "공유",
+    "report": "문제 신고",
+    "linkCopied": "링크를 복사했습니다",
     "materials": "수거 품목",
     "schedule": "운영 시간",
     "address": "주소",

@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { toast } from "sonner";
 import Link from "next/link";
 import {
   MapPin, Clock, Phone, Globe, ArrowLeft,
-  CheckCircle2, Image as ImageIcon, ChevronDown
+  CheckCircle2, Image as ImageIcon, ChevronDown, Share2, Flag
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Separator } from "@/components/ui/separator";
@@ -25,6 +26,20 @@ import { ReviewSection } from "@/components/shared/ReviewSection";
 // is already "use client", so Leaflet won't run on the server here.
 // However we still lazy-load it for code-splitting.
 const MiniMap = dynamic(() => import("@/components/map/MiniMap"), { ssr: false });
+
+// The share sheet where the browser has one, otherwise the link goes to the clipboard.
+async function share(title: string, copiedMessage: string) {
+  const url = window.location.href;
+  try {
+    if (navigator.share) await navigator.share({ title, url });
+    else {
+      await navigator.clipboard.writeText(url);
+      toast.success(copiedMessage);
+    }
+  } catch {
+    // the person closed the share sheet, or the clipboard is blocked: nothing to undo
+  }
+}
 
 function DetailSkeleton() {
   return (
@@ -299,6 +314,23 @@ export default function LocationDetailPage() {
       )}
 
       <ButtonLink href={`/map?focus=${location.slug}`} className="w-full" onClick={() => setCity(cityOf(location.position))}>{t("location.viewOnMap")}</ButtonLink>
+
+      <div className="mt-3 flex gap-2 text-sm">
+        <button
+          onClick={() => share(location.name[lang], t("location.linkCopied"))}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 hover:bg-muted"
+        >
+          <Share2 className="h-4 w-4" />
+          {t("location.share")}
+        </button>
+        <a
+          href={`mailto:danbaluanov@gmail.com?subject=${encodeURIComponent(`GreenRanger: ${location.name.en}`)}&body=${encodeURIComponent(`${window.location.href}\n\n`)}`}
+          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 hover:bg-muted"
+        >
+          <Flag className="h-4 w-4" />
+          {t("location.report")}
+        </a>
+      </div>
     </div>
   );
 }

@@ -37,6 +37,9 @@
     "searchAndFilters": "Поиск и фильтры"
   },
   "location": {
+    "share": "Поделиться",
+    "report": "Сообщить о проблеме",
+    "linkCopied": "Ссылка скопирована",
     "materials": "Принимаемые материалы",
     "schedule": "Режим работы",
     "address": "Адрес",

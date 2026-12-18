@@ -37,6 +37,9 @@
     "searchAndFilters": "Search & filters"
   },
   "location": {
+    "share": "Share",
+    "report": "Report a problem",
+    "linkCopied": "Link copied",
     "materials": "Accepted materials",
     "schedule": "Working hours",
     "address": "Address",
