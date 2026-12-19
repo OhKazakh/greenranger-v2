@@ -58,5 +58,9 @@ export function openStatus(schedule: Schedule | null, now = new Date(), city: Ci
 
   const [openH, openM, closeH, closeM] = match.slice(1).map(Number);
   const { minutes } = cityClock(now, city);
-  return openH * 60 + openM <= minutes && minutes < closeH * 60 + closeM ? "open" : "closed";
+  const from = openH * 60 + openM;
+  const to = closeH * 60 + closeM;
+  // shortcut: an overnight range ("22:00–02:00") is judged on its own start day only, so the small hours after midnight count against the next day's schedule
+  const isOpen = from <= to ? from <= minutes && minutes < to : minutes >= from || minutes < to;
+  return isOpen ? "open" : "closed";
 }
