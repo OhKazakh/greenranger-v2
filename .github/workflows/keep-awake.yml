@@ -1,7 +1,11 @@
 # Render's free plan puts the API to sleep after 15 idle minutes; the first visitor then waits
 # up to a minute. This calls the health check (it does not touch the database, so the free
 # Neon database can still sleep) every 10 minutes to stop that.
-# Limits: GitHub pauses schedules in a public repo after 60 days without any commit, and the
+# A failed ping is not an error worth an email: it just means the API is still waking up or is
+# down, and the step below says so in the log instead of failing the job.
+# Limits: GitHub runs schedules late and often skips them (in practice every few hours, not every
+# 10 minutes), so this only softens cold starts. An outside pinger such as UptimeRobot would
+# keep it awake properly. GitHub pauses schedules in a public repo after 60 days without any commit, and the
 # schedule can run a few minutes late. Run it by hand from the Actions tab to wake the API.
 name: keep backend awake
 
@@ -17,4 +21,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: curl -fsS --max-time 90 --retry 3 --retry-delay 15 --retry-all-errors https://api.greenranger.kz/api
+      - run: curl -fsS --max-time 90 --retry 3 --retry-delay 15 --retry-all-errors https://api.greenranger.kz/api || echo "API did not answer; it may still be waking up"
