@@ -10,6 +10,8 @@ import {
   UseGuards,
   Req,
   ParseBoolPipe,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { LocationsService } from './locations.service';
@@ -18,9 +20,13 @@ import { UpdateLocationDto } from './dto/update-location.dto';
 import { SuggestLocationDto } from './dto/suggest-location.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AdminGuard } from '../auth/admin.guard';
+import { AttemptLimiter } from '../auth/attempt-limiter';
 
 @Controller('locations')
 export class LocationsController {
+  // Per account and day: every suggestion waits for an admin to check it by hand.
+  private suggestions = new AttemptLimiter(10, 24 * 60 * 60 * 1000);
+
   constructor(private locations: LocationsService) {}
 
   @Get()
@@ -49,8 +55,14 @@ export class LocationsController {
   @Post('suggest')
   @UseGuards(JwtAuthGuard)
   suggest(@Body() dto: SuggestLocationDto, @Req() req: Request) {
-    const user = (req as any).user as { id: string } | undefined;
-    return this.locations.suggest(dto, user?.id);
+    const user = (req as any).user as { id: string };
+    if (!this.suggestions.allow(user.id)) {
+      throw new HttpException(
+        'Too many attempts, try again later',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    return this.locations.suggest(dto, user.id);
   }
 
   @Get('admin/all')

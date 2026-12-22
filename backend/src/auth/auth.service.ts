@@ -63,6 +63,8 @@ export class AuthService {
   // Per email; the controller adds a per-address limit on top.
   private logins = new AttemptLimiter(10, WINDOW_MS);
   private resetMails = new AttemptLimiter(3, WINDOW_MS);
+  // All accounts together: stops a script from using up the day's emails.
+  private allResetMails = new AttemptLimiter(50, 24 * 60 * 60 * 1000);
   private deletions = new AttemptLimiter(5, WINDOW_MS);
 
   constructor(
@@ -127,7 +129,7 @@ export class AuthService {
 
     const user = await this.prisma.user.findUnique({ where: { email } });
     // Always return success to not leak whether email exists
-    if (!user)
+    if (!user || !this.allResetMails.allow('all'))
       return { message: 'If this email exists, a reset link has been sent.' };
 
     // Expire any existing tokens for this user

@@ -144,7 +144,12 @@ export function NearestPanel({
                   role="button"
                   tabIndex={0}
                   onClick={() => onSelect(location)}
-                  onKeyDown={(e) => e.key === "Enter" && onSelect(location)}
+                  onKeyDown={(e) => {
+                    // Keys pressed on the directions link inside are the link's own.
+                    if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                    e.preventDefault();
+                    onSelect(location);
+                  }}
                   className="rounded-lg border border-border p-2.5 hover:border-accent/40 hover:bg-muted/40 transition-colors cursor-pointer"
                 >
                   <div className="flex items-start justify-between gap-2">

@@ -22,3 +22,7 @@ borderColor = "#2c2c44"
 
 [client]
 toolbarMode = "minimal"
+
+[server]
+# The default is 200 MB; a phone photo is far below this.
+maxUploadSize = 10

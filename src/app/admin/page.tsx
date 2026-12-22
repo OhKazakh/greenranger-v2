@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard, MapPin, CheckCircle2, AlertCircle,
@@ -15,6 +15,7 @@ import { MATERIALS, ALL_MATERIALS } from "@/lib/constants";
 import { MaterialBadge } from "@/components/shared/MaterialBadge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 import type { Location, MaterialType } from "@/types";
 
 function StatCard({
@@ -181,6 +182,10 @@ function EditLocationModal({
   const [saving, setSaving] = useState(false);
   const { t } = useLang();
 
+  const boxRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef(document.activeElement as HTMLElement | null);
+  useFocusTrap(true, onClose, boxRef, openerRef);
+
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   const toggleMaterial = (m: MaterialType) =>
@@ -220,8 +225,9 @@ function EditLocationModal({
 
   const field = (label: string, k: keyof typeof form, type = "text") => (
     <div className="space-y-1">
-      <label className="text-xs font-medium text-muted-foreground">{label}</label>
+      <label htmlFor={`edit-${k}`} className="text-xs font-medium text-muted-foreground">{label}</label>
       <input
+        id={`edit-${k}`}
         type={type}
         value={form[k]}
         onChange={(e) => set(k, e.target.value)}
@@ -233,18 +239,25 @@ function EditLocationModal({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div
+        ref={boxRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("admin.editTitle")}
+        className="relative bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto shadow-2xl"
+      >
         <div className="sticky top-0 bg-card border-b border-border px-5 py-3.5 flex items-center justify-between z-10">
           <h2 className="heading text-sm font-bold text-foreground">{t("admin.editTitle")}</h2>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-muted text-muted-foreground">
+          <button onClick={onClose} aria-label={t("common.close")} className="p-1 rounded-lg hover:bg-muted text-muted-foreground">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-5 space-y-5">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">{t("admin.fieldType")}</label>
+            <label htmlFor="edit-category" className="text-xs font-medium text-muted-foreground">{t("admin.fieldType")}</label>
             <select
+              id="edit-category"
               value={form.category}
               onChange={(e) => set("category", e.target.value)}
               className="w-full text-sm bg-background border border-border rounded-lg px-3 py-1.5 focus:outline-none"
@@ -289,10 +302,11 @@ function EditLocationModal({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">
+            <label htmlFor="edit-photos" className="text-xs font-medium text-muted-foreground">
               {t("admin.fieldPhotos")}
             </label>
             <textarea
+              id="edit-photos"
               value={photosText}
               onChange={(e) => setPhotosText(e.target.value)}
               rows={3}
@@ -310,8 +324,8 @@ function EditLocationModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">{t("admin.fieldMaterials")}</label>
-            <div className="flex flex-wrap gap-1.5">
+            <p id="edit-materials" className="text-xs font-medium text-muted-foreground">{t("admin.fieldMaterials")}</p>
+            <div role="group" aria-labelledby="edit-materials" className="flex flex-wrap gap-1.5">
               {ALL_MATERIALS.map((m) => {
                 const active = materials.includes(m);
                 return (
@@ -319,6 +333,7 @@ function EditLocationModal({
                     key={m}
                     type="button"
                     onClick={() => toggleMaterial(m)}
+                    aria-pressed={active}
                     className={cn(
                       "text-xs px-2.5 py-1 rounded-lg border transition-colors",
                       active
@@ -367,6 +382,7 @@ export default function AdminPage() {
   const [filterCat, setFilterCat] = useState<"all" | "hub" | "kiosk">("all");
   const [filterVerified, setFilterVerified] = useState<"all" | "verified" | "unverified">("all");
   const [editing, setEditing] = useState<Location | null>(null);
+  const closeEditor = useCallback(() => setEditing(null), []);
 
   useEffect(() => {
     if (!authLoading && (!user || user.role !== "admin")) {
@@ -642,7 +658,7 @@ export default function AdminPage() {
       {editing && (
         <EditLocationModal
           loc={editing}
-          onClose={() => setEditing(null)}
+          onClose={closeEditor}
           onSaved={(updated) =>
             setLocations((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
           }
