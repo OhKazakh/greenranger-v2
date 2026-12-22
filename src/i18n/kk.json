@@ -170,6 +170,7 @@
     "openWebsite": "Сайтты ашу"
   },
   "reviews": {
+    "confirmDelete": "Пікіріңізді жою керек пе?",
     "title": "Пікірлер",
     "leaveReview": "Пікір қалдыру",
     "yourReview": "Сіздің пікіріңіз",

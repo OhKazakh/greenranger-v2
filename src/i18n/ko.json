@@ -170,6 +170,7 @@
     "openWebsite": "웹사이트 열기"
   },
   "reviews": {
+    "confirmDelete": "리뷰를 삭제할까요?",
     "title": "후기",
     "leaveReview": "후기 남기기",
     "yourReview": "내 후기",

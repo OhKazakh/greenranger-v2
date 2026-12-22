@@ -170,6 +170,7 @@
     "openWebsite": "Открыть сайт"
   },
   "reviews": {
+    "confirmDelete": "Удалить ваш отзыв?",
     "title": "Отзывы",
     "leaveReview": "Оставить отзыв",
     "yourReview": "Ваш отзыв",

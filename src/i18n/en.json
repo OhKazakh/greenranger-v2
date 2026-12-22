@@ -170,6 +170,7 @@
     "openWebsite": "Open website"
   },
   "reviews": {
+    "confirmDelete": "Delete your review?",
     "title": "Reviews",
     "leaveReview": "Leave a review",
     "yourReview": "Your review",

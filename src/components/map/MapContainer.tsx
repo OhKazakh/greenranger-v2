@@ -14,7 +14,7 @@ import { NearestPanel } from "@/components/map/NearestPanel";
 import { WhatIsThis } from "@/components/map/WhatIsThis";
 import { useLang } from "@/context/LangContext";
 import { setCity, useCity } from "@/context/useCity";
-import { CITIES, insideCity } from "@/lib/cities";
+import { CITIES, insideCity, cityOf } from "@/lib/cities";
 import { isSeoulSlug } from "@/lib/seoul";
 import {
   MARKER_COLORS,
@@ -22,7 +22,7 @@ import {
   MAP_STYLE_DARK,
   ALL_MATERIALS,
 } from "@/lib/constants";
-import { getLocations } from "@/lib/api";
+import { getLocationBySlug, getLocations } from "@/lib/api";
 import { nearestOpenFirst, photoTarget } from "@/lib/geo";
 import { pinIconUrl, pinSize } from "@/lib/pins";
 import { useFocusTrap } from "@/lib/useFocusTrap";
@@ -133,7 +133,17 @@ export default function MapContainer() {
     if (isSeoulSlug(slug) && city !== "seoul") return setCity("seoul");
 
     const target = locations.find((l) => l.slug === slug);
-    if (!target) return;
+    if (!target) {
+      // A shared link to a point in the other city opens that city.
+      if (!isSeoulSlug(slug) && !isLoadingData) {
+        getLocationBySlug(slug)
+          .then((found) => {
+            if (found && cityOf(found.position) !== city) setCity(cityOf(found.position));
+          })
+          .catch(() => {}); // the map still shows this city
+      }
+      return;
+    }
 
     focusedSlug.current = slug;
     // Syncs the selection with the ?focus= link once the map and data are ready.
@@ -141,7 +151,7 @@ export default function MapContainer() {
     setSelectedLocation(target);
     mapInstance.panTo({ lat: target.position.lat, lng: target.position.lng });
     mapInstance.setZoom(16);
-  }, [searchParams, mapInstance, locations, city]);
+  }, [searchParams, mapInstance, locations, city, isLoadingData]);
 
   const filtered = useMemo(() => {
     return locations.filter((loc) => {

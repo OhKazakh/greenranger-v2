@@ -118,6 +118,7 @@ export function ReviewSection({ slug }: { slug: string }) {
   }
 
   async function handleDelete() {
+    if (!window.confirm(t("reviews.confirmDelete"))) return;
     setSubmitting(true);
     setError(null);
     try {
