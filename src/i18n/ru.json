@@ -302,7 +302,7 @@
     "closed": "Закрыто",
     "unknown": "Часы неизвестны",
     "youAreHere": "Вы здесь",
-    "attribution": "Поиск адресов © OpenStreetMap",
+    "attribution": "Поиск адресов и часть точек в Сеуле © участники OpenStreetMap",
     "outsideCity": "Похоже, вы сейчас не {{in}}. Город можно сменить в меню."
   },
   "classify": {

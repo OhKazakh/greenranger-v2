@@ -302,7 +302,7 @@
     "closed": "운영 종료",
     "unknown": "운영 시간 정보 없음",
     "youAreHere": "현재 위치",
-    "attribution": "주소 검색 © OpenStreetMap",
+    "attribution": "주소 검색 및 서울 일부 지점 © OpenStreetMap 기여자",
     "outsideCity": "현재 {{in}} 벗어난 것 같습니다. 메뉴에서 도시를 바꿀 수 있습니다."
   },
   "classify": {

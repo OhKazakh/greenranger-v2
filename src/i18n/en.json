@@ -302,7 +302,7 @@
     "closed": "Closed now",
     "unknown": "Hours unknown",
     "youAreHere": "You are here",
-    "attribution": "Address search © OpenStreetMap",
+    "attribution": "Address search and some Seoul points © OpenStreetMap contributors",
     "outsideCity": "Looks like you're not {{in}} right now. You can change the city in the menu."
   },
   "classify": {
