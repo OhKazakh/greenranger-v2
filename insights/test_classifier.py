@@ -1,8 +1,12 @@
 """Tests for the class-to-material rules in classifier.py. Run: .venv/bin/python -m pytest"""
 
+import io
 import json
 
-from classifier import CLASS_MATERIALS, DRINK_MATERIALS, LABELS_PATH, asks_drink, decide, materials_for
+import pytest
+from PIL import Image, UnidentifiedImageError
+
+from classifier import CLASS_MATERIALS, DRINK_MATERIALS, LABELS_PATH, asks_drink, decide, materials_for, open_photo
 from i18n import MATERIALS, TEXT
 
 
@@ -45,3 +49,19 @@ def test_every_class_has_a_name_in_every_language():
     for strings in TEXT.values():
         for cls in CLASS_MATERIALS:
             assert strings[f"class_{cls}"]
+
+
+def test_only_the_upload_formats_are_opened():
+    """Another format is refused even under a file name the uploader accepts."""
+
+    def saved_as(fmt):
+        file = io.BytesIO()
+        image = Image.new("RGB", (8, 8))
+        # MPO is the multi-picture JPEG some phone cameras write.
+        image.save(file, fmt, **({"save_all": True, "append_images": [image]} if fmt == "MPO" else {}))
+        return file
+
+    for fmt in ("JPEG", "PNG", "WEBP", "MPO"):
+        assert open_photo(saved_as(fmt)).size == (8, 8)
+    with pytest.raises(UnidentifiedImageError):
+        open_photo(saved_as("TIFF"))
