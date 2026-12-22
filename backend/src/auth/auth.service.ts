@@ -12,6 +12,7 @@ import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { Resend } from 'resend';
 import { PrismaService } from '../prisma/prisma.service';
+import { isDuplicate } from '../prisma/is-duplicate';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { EmailLang } from './dto/password.dto';
@@ -75,10 +76,18 @@ export class AuthService {
     if (exists) throw new ConflictException('Email already registered');
 
     const hashed = await bcrypt.hash(dto.password, 12);
-    const user = await this.prisma.user.create({
-      data: { name: dto.name, email, password: hashed },
-      select: { id: true, email: true, name: true, role: true },
-    });
+    const user = await this.prisma.user
+      .create({
+        data: { name: dto.name, email, password: hashed },
+        select: { id: true, email: true, name: true, role: true },
+      })
+      .catch((err: unknown) => {
+        // the same address registered twice at once
+        if (isDuplicate(err)) {
+          throw new ConflictException('Email already registered');
+        }
+        throw err;
+      });
 
     return {
       user: { ...user, role: user.role.toLowerCase() },
