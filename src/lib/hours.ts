@@ -41,7 +41,7 @@ export function todaysHours(schedule: Schedule | null, now = new Date(), city: C
   const { day } = cityClock(now, city);
   if (day === 0) return schedule.sunday;
   if (day === 6) return schedule.saturday;
-  const { hours, closedDay } = splitWeekdays(schedule.weekdays);
+  const { hours, closedDay } = splitWeekdays(schedule.weekdays ?? "");
   return closedDay === day ? null : hours || null;
 }
 

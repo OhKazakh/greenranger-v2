@@ -75,3 +75,25 @@ describe("getLocations in Seoul", () => {
     expect(onLate.mock.calls[0][0].map((l: { id: string }) => l.id)).toEqual(["seoul-1", "u1"]);
   });
 });
+
+describe("a point from the database without hours", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const row = { id: "u1", slug: "p-x", category: "kiosk", lat: 51.1, lng: 71.4, materials: [] };
+
+  it("has no schedule, so the page shows none", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(200, row)));
+    const { getLocationBySlug } = await import("@/lib/api");
+    expect((await getLocationBySlug("p-x"))?.schedule).toBeNull();
+  });
+
+  it("keeps weekend-only hours without inventing weekday ones", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(200, { ...row, scheduleSaturday: "10:00–12:00" })));
+    const { getLocationBySlug } = await import("@/lib/api");
+    const { openStatus } = await import("@/lib/hours");
+    const schedule = (await getLocationBySlug("p-x"))!.schedule!;
+    expect(schedule.weekdays).toBeNull();
+    // 2026-12-21 is a Monday
+    expect(openStatus(schedule, new Date("2026-12-21T07:00:00Z"))).toBe("closed");
+  });
+});

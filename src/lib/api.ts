@@ -72,11 +72,15 @@ function toLocation(r: any): Location {
     address: { ru: r.addressRu, en: r.addressEn, kk: r.addressKk, ko: r.addressEn },
     position: { lat: r.lat, lng: r.lng },
     materials: r.materials,
-    schedule: {
-      weekdays: r.scheduleWeekdays ?? null,
-      saturday: r.scheduleSaturday ?? null,
-      sunday: r.scheduleSunday ?? null,
-    },
+    // no hours at all (every user-suggested point) means no schedule, not an empty one
+    schedule:
+      r.scheduleWeekdays || r.scheduleSaturday || r.scheduleSunday
+        ? {
+            weekdays: r.scheduleWeekdays || null,
+            saturday: r.scheduleSaturday || null,
+            sunday: r.scheduleSunday || null,
+          }
+        : null,
     phone: r.phone ?? null,
     website: r.website ?? null,
     photos: r.photos ?? [],
@@ -213,6 +217,9 @@ export interface AdminLocationUpdate {
   lat?: number;
   lng?: number;
   materials?: string[];
+  scheduleWeekdays?: string;
+  scheduleSaturday?: string;
+  scheduleSunday?: string;
   phone?: string;
   website?: string;
   photos?: string[];

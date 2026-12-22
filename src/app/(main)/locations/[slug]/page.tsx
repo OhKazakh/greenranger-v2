@@ -175,10 +175,12 @@ export default function LocationDetailPage() {
             <div>
               <p className="text-xs text-muted-foreground mb-1">{t("location.schedule")}</p>
               <div className="space-y-0.5 text-sm">
-                <p>
-                  <span className="text-muted-foreground">{t("location.weekdays")}: </span>
-                  <span className="font-medium">{weekdaysText(location.schedule.weekdays, lang, t)}</span>
-                </p>
+                {location.schedule.weekdays && (
+                  <p>
+                    <span className="text-muted-foreground">{t("location.weekdays")}: </span>
+                    <span className="font-medium">{weekdaysText(location.schedule.weekdays, lang, t)}</span>
+                  </p>
+                )}
                 {location.schedule.saturday && (
                   <p>
                     <span className="text-muted-foreground">{t("location.saturday")}: </span>

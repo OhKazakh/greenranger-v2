@@ -147,11 +147,13 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
                 {t("location.schedule")}
               </p>
               <div className="space-y-1">
-                <div className="flex items-center gap-2 text-sm">
-                  <Clock className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span className="text-muted-foreground">{t("location.weekdays")}:</span>
-                  <span className="font-medium">{weekdaysText(shown.schedule.weekdays, lang, t)}</span>
-                </div>
+                {shown.schedule.weekdays && (
+                  <div className="flex items-center gap-2 text-sm">
+                    <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span className="text-muted-foreground">{t("location.weekdays")}:</span>
+                    <span className="font-medium">{weekdaysText(shown.schedule.weekdays, lang, t)}</span>
+                  </div>
+                )}
                 {shown.schedule.saturday && (
                   <div className="flex items-center gap-2 text-sm ml-5">
                     <span className="text-muted-foreground">{t("location.saturday")}:</span>

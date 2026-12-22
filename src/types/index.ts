@@ -29,7 +29,7 @@ export interface I18nString {
 }
 
 export interface Schedule {
-  weekdays: string; // e.g. "09:00–18:00"
+  weekdays: string | null; // e.g. "09:00–18:00"
   saturday: string | null;
   sunday: string | null;
 }
