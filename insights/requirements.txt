@@ -1,6 +1,7 @@
-streamlit>=1.51
+# 1.67 is the first Streamlit that allows Pillow 13.
+streamlit>=1.67
 pandas
 numpy
 requests
 onnxruntime>=1.20
-pillow
+pillow>=13.0.0

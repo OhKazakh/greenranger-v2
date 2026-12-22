@@ -51,7 +51,8 @@ def open_photo(file):
     """Open an uploaded or camera photo, turned upright by its EXIF orientation tag."""
     # Phone cameras often save a rotation tag instead of rotating the pixels. The dataset photos have
     # no such tag, so this changes nothing for them and the results still match ml/evaluate.py.
-    return ImageOps.exif_transpose(Image.open(file))
+    # Only the upload formats: the uploader checks the file name, so Pillow would otherwise run any of its parsers.
+    return ImageOps.exif_transpose(Image.open(file, formats=("JPEG", "PNG", "WEBP")))
 
 
 def preprocess(image):
