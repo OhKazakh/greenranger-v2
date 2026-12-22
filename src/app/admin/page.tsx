@@ -172,6 +172,9 @@ function EditLocationModal({
     addressRu: loc.address.ru, addressEn: loc.address.en, addressKk: loc.address.kk,
     lat: String(loc.position.lat), lng: String(loc.position.lng),
     phone: loc.phone ?? "", website: loc.website ?? "",
+    scheduleWeekdays: loc.schedule?.weekdays ?? "",
+    scheduleSaturday: loc.schedule?.saturday ?? "",
+    scheduleSunday: loc.schedule?.sunday ?? "",
   });
   const [materials, setMaterials] = useState<MaterialType[]>(loc.materials);
   const [photosText, setPhotosText] = useState(loc.photos.join("\n"));
@@ -198,6 +201,9 @@ function EditLocationModal({
       addressRu: form.addressRu, addressEn: form.addressEn, addressKk: form.addressKk,
       lat, lng, materials,
       phone: form.phone, website: form.website,
+      scheduleWeekdays: form.scheduleWeekdays.trim(),
+      scheduleSaturday: form.scheduleSaturday.trim(),
+      scheduleSunday: form.scheduleSunday.trim(),
       photos: photosText.split("\n").map((s) => s.trim()).filter(Boolean),
     };
     try {
@@ -274,6 +280,12 @@ function EditLocationModal({
           <div className="grid grid-cols-2 gap-3">
             {field(t("admin.fieldPhone"), "phone")}
             {field(t("admin.fieldWebsite"), "website")}
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-3">
+            {field(t("location.weekdays"), "scheduleWeekdays")}
+            {field(t("location.saturday"), "scheduleSaturday")}
+            {field(t("location.sunday"), "scheduleSunday")}
           </div>
 
           <div className="space-y-1">

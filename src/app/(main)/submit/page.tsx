@@ -184,7 +184,10 @@ export default function SubmitPage() {
   const city = useCity();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [submitted, setSubmitted] = useState(false);
-  const [pinPos, setPinPos] = useState<{ lat: number; lng: number } | null>(null);
+  const [pin, setPin] = useState<{ lat: number; lng: number; city: string } | null>(null);
+  // a pin dropped in the other city must not be sent along after switching
+  const pinPos = pin?.city === city ? pin : null;
+  const setPinPos = (p: { lat: number; lng: number } | null) => setPin(p && { ...p, city });
   const [pinError, setPinError] = useState(false);
 
   const {
