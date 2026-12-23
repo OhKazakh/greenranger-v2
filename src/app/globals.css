@@ -216,6 +216,28 @@
     to   { opacity: 0; }
   }
 
+  .unroll {
+    animation: unroll 0.2s ease-out;
+  }
+  @keyframes unroll {
+    from { clip-path: inset(0 0 100% 0); }
+    to   { clip-path: inset(0); }
+  }
+  /* Keyframes, not transitions: next-themes turns transitions off while the theme changes. */
+  .icon-in {
+    animation: iconIn 0.2s ease-out;
+  }
+  @keyframes iconIn {
+    from { opacity: 0; transform: scale(0.6); }
+  }
+  .icon-out {
+    animation: iconOut 0.2s ease-out;
+  }
+  @keyframes iconOut {
+    from { opacity: 1; }
+    to   { opacity: 0; transform: scale(0.6); }
+  }
+
   /* Custom scrollbar — civic-clean */
   .scroll-clean::-webkit-scrollbar {
     width: 6px;

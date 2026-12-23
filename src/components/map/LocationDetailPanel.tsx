@@ -106,7 +106,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
           </div>
           <button
             onClick={handleClose}
-            className="shrink-0 p-1 rounded-lg hover:bg-muted transition-colors"
+            className="shrink-0 flex items-center justify-center w-11 h-11 -m-2 rounded-lg hover:bg-muted transition-colors"
             aria-label={t("common.close")}
           >
             <X className="w-4 h-4 text-muted-foreground" />
@@ -116,7 +116,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
         <Separator />
 
         {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 space-y-4">
 
           {/* Address */}
           <div className="flex items-start gap-2">
@@ -205,6 +205,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
             <button
               onClick={() => setPhotosOpen(!photosOpen)}
               disabled={!hasPhotos}
+              aria-expanded={photosOpen && hasPhotos}
               className={cn(
                 "flex items-center gap-2 text-sm font-medium transition-colors",
                 hasPhotos
@@ -234,7 +235,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
 
             {photosOpen && hasPhotos && (
               <>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                <div className="mt-2 grid grid-cols-2 gap-2 unroll">
                   {shown.photos.map((src, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img

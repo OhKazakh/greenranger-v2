@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconSwap } from "@/components/ui/icon-swap";
 import { useLang } from "@/context/LangContext";
 
 // Follows the system appearance until someone picks one here; the pick is an
@@ -34,7 +35,7 @@ export function ThemeToggle() {
       className={size}
       aria-label={isDark ? t("nav.themeLight") : t("nav.themeDark")}
     >
-      {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      <IconSwap on={isDark} onIcon={<Sun className="h-4 w-4" />} offIcon={<Moon className="h-4 w-4" />} />
     </Button>
   );
 }

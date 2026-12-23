@@ -244,11 +244,11 @@ function EditLocationModal({
         role="dialog"
         aria-modal="true"
         aria-label={t("admin.editTitle")}
-        className="relative bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto shadow-2xl"
+        className="relative bg-card border border-border rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-y-auto overscroll-contain shadow-2xl"
       >
         <div className="sticky top-0 bg-card border-b border-border px-5 py-3.5 flex items-center justify-between z-10">
           <h2 className="heading text-sm font-bold text-foreground">{t("admin.editTitle")}</h2>
-          <button onClick={onClose} aria-label={t("common.close")} className="p-1 rounded-lg hover:bg-muted text-muted-foreground">
+          <button onClick={onClose} aria-label={t("common.close")} className="flex items-center justify-center w-11 h-11 -m-2 rounded-lg hover:bg-muted text-muted-foreground">
             <X className="w-4 h-4" />
           </button>
         </div>
