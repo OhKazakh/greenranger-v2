@@ -247,6 +247,7 @@ export default function LocationDetailPage() {
         <button
           onClick={() => setPhotosOpen(!photosOpen)}
           disabled={!hasPhotos}
+          aria-expanded={photosOpen && hasPhotos}
           className="flex items-center gap-2 text-sm font-semibold text-foreground mb-3 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <ImageIcon className="w-4 h-4" />
@@ -266,7 +267,7 @@ export default function LocationDetailPage() {
 
         {photosOpen && hasPhotos && (
           <>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 unroll">
               {location.photos.map((src, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

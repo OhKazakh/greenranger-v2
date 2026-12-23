@@ -342,7 +342,7 @@ export default function MapContainer() {
   return (
     <div className="relative w-full h-full flex">
       <h1 className="sr-only md:hidden">{t("map.title")}</h1>
-      <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-border bg-background overflow-y-auto scroll-clean">
+      <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-border bg-background overflow-y-auto overscroll-contain scroll-clean">
         <div className="p-4">
           <h1 className="heading text-sm font-bold text-foreground mb-4">
             {t("map.title")}
@@ -440,6 +440,10 @@ export default function MapContainer() {
               const currentZoom = map.getZoom() ?? CITIES[city].zoom;
               const targetZoom = Math.min(currentZoom + 3, 17);
               map.panTo(center);
+              if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                map.setZoom(targetZoom);
+                return;
+              }
               // Step zoom with a short delay for a smooth animated feel
               setTimeout(() => map.setZoom(currentZoom + 1), 0);
               setTimeout(() => map.setZoom(currentZoom + 2), 180);
@@ -509,7 +513,11 @@ export default function MapContainer() {
         {picking && (
           <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-background/95 border border-accent/40 text-accent text-xs font-medium rounded-xl pl-3 pr-2 py-2 shadow-lg whitespace-nowrap">
             {t("nearest.pickHint")}
-            <button onClick={() => setPicking(false)} aria-label={t("common.cancel")}>
+            <button
+              onClick={() => setPicking(false)}
+              aria-label={t("common.cancel")}
+              className="flex items-center justify-center w-11 h-11 -my-3.5 -mr-2"
+            >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -592,14 +600,14 @@ export default function MapContainer() {
         {filterOpen && (
           <>
             <div
-              className="md:hidden absolute inset-0 z-[15] bg-black/30"
+              className="md:hidden absolute inset-0 z-[15] bg-black/40 backdrop-fade-in"
               onClick={() => setFilterOpen(false)}
             />
             <div
               ref={sheetRef}
               role="dialog"
               aria-label={t("map.searchAndFilters")}
-              className="md:hidden absolute bottom-0 left-0 right-0 z-20 bg-background rounded-t-2xl border-t border-border max-h-[70vh] overflow-y-auto slide-up"
+              className="md:hidden absolute bottom-0 left-0 right-0 z-20 bg-background rounded-t-2xl border-t border-border max-h-[70vh] overflow-y-auto overscroll-contain slide-up"
             >
               <div className="flex items-center justify-between px-4 pt-4 pb-2">
                 <h2 className="heading text-sm font-bold">

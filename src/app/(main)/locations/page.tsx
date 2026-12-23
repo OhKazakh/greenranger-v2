@@ -188,13 +188,13 @@ function LocationsView() {
                     setShowSuggestions(false);
                   }
                 }}
-                className={cn("pl-9", search && "pr-9")}
+                className={cn("pl-9", search && "pr-11")}
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => { setSearch(""); setShowSuggestions(false); }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center w-11 h-11 rounded text-muted-foreground hover:text-foreground"
                   aria-label={t("actions.clear")}
                 >
                   <X className="w-4 h-4" />
@@ -315,14 +315,14 @@ function LocationsView() {
       {mobileFilterOpen && (
         <>
           <div
-            className="md:hidden fixed inset-0 z-40 bg-black/40"
+            className="md:hidden fixed inset-0 z-40 bg-black/40 backdrop-fade-in"
             onClick={() => setMobileFilterOpen(false)}
           />
           <div
             ref={sheetRef}
             role="dialog"
             aria-label={t("map.filtersTitle")}
-            className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl border-t border-border max-h-[80vh] overflow-y-auto slide-up"
+            className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl border-t border-border max-h-[80vh] overflow-y-auto overscroll-contain slide-up"
           >
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <h2 className="heading text-sm font-bold">{t("map.filtersTitle")}</h2>

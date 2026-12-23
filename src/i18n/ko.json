@@ -171,6 +171,8 @@
   },
   "reviews": {
     "confirmDelete": "리뷰를 삭제할까요?",
+    "submitted": "리뷰가 등록되었습니다.",
+    "deleted": "리뷰가 삭제되었습니다.",
     "title": "후기",
     "leaveReview": "후기 남기기",
     "yourReview": "내 후기",
@@ -215,7 +217,8 @@
     "deleteConfirm": "네, 모두 삭제합니다",
     "deleteCancel": "취소",
     "deleteWrongPassword": "비밀번호가 틀렸습니다",
-    "deleteFailed": "계정을 삭제하지 못했습니다. 다시 시도해 주세요."
+    "deleteFailed": "계정을 삭제하지 못했습니다. 다시 시도해 주세요.",
+    "deleted": "계정이 삭제되었습니다."
   },
   "admin": {
     "title": "관리자 패널",

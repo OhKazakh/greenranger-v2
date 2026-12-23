@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/context/LangContext";
 import { getReviews, submitReview, deleteReview } from "@/lib/api";
@@ -110,6 +111,7 @@ export function ReviewSection({ slug }: { slug: string }) {
       setData(fresh);
       setRating(0);
       setComment("");
+      toast.success(t("reviews.submitted"));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("reviews.errorSubmit"));
     } finally {
@@ -125,6 +127,7 @@ export function ReviewSection({ slug }: { slug: string }) {
       await deleteReview(slug);
       const fresh = await getReviews(slug);
       setData(fresh);
+      toast.success(t("reviews.deleted"));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t("reviews.errorSubmit"));
     } finally {

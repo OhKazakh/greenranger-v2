@@ -6,6 +6,7 @@ import { Leaf, Menu, X, LogOut, User as UserIcon, LayoutDashboard } from "lucide
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { IconSwap } from "@/components/ui/icon-swap";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { CitySwitcher } from "@/components/layout/CitySwitcher";
@@ -132,7 +133,7 @@ export function Navbar() {
           <ThemeToggle />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger aria-label={t("nav.menu")} className="inline-flex items-center justify-center h-11 w-11 rounded-lg hover:bg-muted transition-colors text-foreground">
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <IconSwap on={mobileOpen} onIcon={<X className="h-5 w-5" />} offIcon={<Menu className="h-5 w-5" />} />
             </SheetTrigger>
             <SheetContent side="right" className="w-72 max-w-[82vw] rounded-l-2xl overflow-hidden pt-12 px-6">
               <div className="flex flex-col gap-6">

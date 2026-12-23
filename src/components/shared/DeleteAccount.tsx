@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
@@ -24,6 +25,7 @@ export function DeleteAccount() {
     try {
       await deleteAccount(password);
       setUser(null);
+      toast.success(t("profile.deleted"));
       router.push("/map");
     } catch (err) {
       setError((err as { status?: number }).status === 401 ? "wrong" : "failed");

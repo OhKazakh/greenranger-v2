@@ -74,7 +74,7 @@ export function NearestPanel({
         {origin && (
           <button
             onClick={onClear}
-            className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-0.5"
+            className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-0.5 min-h-11 px-2 -my-3.5 -mr-2"
           >
             <X className="w-3 h-3" />
             {t("actions.clear")}

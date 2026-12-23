@@ -171,6 +171,8 @@
   },
   "reviews": {
     "confirmDelete": "Delete your review?",
+    "submitted": "Review posted.",
+    "deleted": "Review deleted.",
     "title": "Reviews",
     "leaveReview": "Leave a review",
     "yourReview": "Your review",
@@ -215,7 +217,8 @@
     "deleteConfirm": "Yes, delete everything",
     "deleteCancel": "Cancel",
     "deleteWrongPassword": "Wrong password",
-    "deleteFailed": "Could not delete the account. Try again."
+    "deleteFailed": "Could not delete the account. Try again.",
+    "deleted": "Account deleted."
   },
   "admin": {
     "title": "Admin panel",
