@@ -16,7 +16,6 @@
   "map": {
     "title": "Recycling Points Map",
     "filterTitle": "Filter by material",
-    "filterSelectAll": "Select all",
     "filterClearAll": "Clear",
     "categoryAll": "All points",
     "categoryHub": "Large centres",
@@ -156,7 +155,13 @@
     "privacyLink": "privacy policy"
   },
   "about": {
-    "serviceDesc": "A public service for finding separate waste collection points in Astana and Seoul. Interactive map, four languages.",
+    "title": "Find where to recycle in Astana and Seoul",
+    "serviceDesc": "Astana has places that take plastic, paper, glass and electronics, but they are hard to find. GreenRanger puts them on one map. In Seoul it shows the clothing and battery boxes from district open data.",
+    "nearest": "Filter by material and see the points nearest to you, with directions.",
+    "photo": "Not sure what something is made of? Take a photo and the app names the material. The photo never leaves your device.",
+    "add": "Know a point that is missing? Send it in, and it goes on the map after a check.",
+    "awardTitle": "1st place of 475",
+    "awardDesc": "participants at Hack 4 Humanity 2025",
     "role": "SeoulTech student · developer",
     "contactLabel": "Contact",
     "openMap": "Open map",

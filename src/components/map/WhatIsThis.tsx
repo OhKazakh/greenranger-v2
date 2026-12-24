@@ -109,7 +109,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
 
   return (
     <div>
-      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">
+      <p className="heading text-sm text-foreground mb-2">
         {t("classify.title")}
       </p>
 

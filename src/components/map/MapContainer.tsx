@@ -422,7 +422,7 @@ export default function MapContainer() {
                   height: 48,
                   textColor: "#ffffff",
                   textSize: 14,
-                  fontFamily: "Space Grotesk, sans-serif",
+                  fontFamily: "Archivo, sans-serif",
                   fontWeight: "700",
                 },
               ],
