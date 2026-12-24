@@ -90,7 +90,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
             <div className="flex items-center gap-2 mb-1">
               <span
                 className={cn(
-                  "text-xs font-semibold uppercase tracking-wide",
+                  "text-xs font-semibold",
                   isHub ? "text-primary" : "text-accent"
                 )}
               >
@@ -130,7 +130,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
           </p>
 
           <div>
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+            <p className="text-xs font-semibold text-muted-foreground mb-2">
               {t("location.materials")}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -143,7 +143,7 @@ export function LocationDetailPanel({ location, onClose }: LocationDetailPanelPr
           {/* Schedule */}
           {shown.schedule && (
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+              <p className="text-xs font-semibold text-muted-foreground mb-2">
                 {t("location.schedule")}
               </p>
               <div className="space-y-1">

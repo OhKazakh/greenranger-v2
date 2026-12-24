@@ -68,7 +68,7 @@ export function NearestPanel({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">
+        <p className="heading text-sm text-foreground">
           {t("nearest.title")}
         </p>
         {origin && (

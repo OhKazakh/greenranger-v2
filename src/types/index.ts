@@ -87,10 +87,9 @@ export interface ReviewsResponse {
   count: number;
 }
 
-// Material metadata (display name + colour + icon)
+// Material metadata (display name + icon)
 export interface MaterialMeta {
   id: MaterialType;
   label: I18nString;
-  color: string;   // Tailwind bg class
   icon: string;    // emoji fallback
 }

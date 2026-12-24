@@ -108,7 +108,6 @@ export default function LocationDetailPage() {
     );
   }
 
-  const dotColor = location.category === "hub" ? "var(--pin-hub)" : "var(--pin-kiosk)";
   const hasPhotos = location.photos.length > 0;
 
   return (
@@ -122,16 +121,10 @@ export default function LocationDetailPage() {
         {t("location.backToList")}
       </Link>
 
-      {/* Accent bar */}
-      <div
-        className="h-1 w-16 rounded-full mb-4"
-        style={{ backgroundColor: dotColor }}
-      />
-
       {/* Category + verified */}
       <div className="flex items-center gap-2 mb-2">
         <span
-          className={`text-xs font-semibold uppercase tracking-wide ${
+          className={`text-xs font-semibold ${
             location.category === "hub" ? "text-primary" : "text-accent"
           }`}
         >

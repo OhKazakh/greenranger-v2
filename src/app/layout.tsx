@@ -2,18 +2,24 @@ import type { Metadata } from "next";
 import { Providers } from "./providers";
 import "./globals.css";
 
+const title = "GreenRanger: recycling map of Astana and Seoul";
+const description =
+  "Find the nearest place to recycle plastic, paper, glass, clothes, batteries and more in Astana and Seoul.";
+
 export const metadata: Metadata = {
-  title: "GreenRanger — Astana",
-  description:
-    "Find the nearest recycling point in Astana. Plastic, paper, glass, metal and more.",
-  keywords: ["recycling", "Astana", "ecology", "переработка", "Астана", "экология"],
+  metadataBase: new URL("https://greenranger.kz"),
+  title,
+  description,
+  keywords: ["recycling", "Astana", "Seoul", "переработка", "Астана", "Сеул", "분리수거", "서울"],
   openGraph: {
-    title: "GreenRanger — Astana",
-    description: "Recycling map of Astana",
+    title,
+    description,
+    siteName: "GreenRanger",
     locale: "en_US",
-    alternateLocale: ["ru_KZ", "kk_KZ"],
+    alternateLocale: ["ru_KZ", "kk_KZ", "ko_KR"],
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({

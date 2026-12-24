@@ -6,61 +6,51 @@ export const MATERIALS: Record<MaterialType, MaterialMeta> = {
   plastic: {
     id: "plastic",
     label: { ru: "Пластик", en: "Plastic", kk: "Пластик", ko: "플라스틱" },
-    color: "bg-blue-600",
     icon: "♳",
   },
   paper: {
     id: "paper",
     label: { ru: "Бумага", en: "Paper", kk: "Қағаз", ko: "종이" },
-    color: "bg-yellow-500",
     icon: "📄",
   },
   glass: {
     id: "glass",
     label: { ru: "Стекло", en: "Glass", kk: "Шыны", ko: "유리" },
-    color: "bg-cyan-700",
     icon: "🫙",
   },
   metal: {
     id: "metal",
     label: { ru: "Металл", en: "Metal", kk: "Металл", ko: "금속" },
-    color: "bg-gray-600",
     icon: "⚙️",
   },
   aluminium: {
     id: "aluminium",
     label: { ru: "Алюминий", en: "Aluminium", kk: "Алюминий", ko: "알루미늄" },
-    color: "bg-slate-400",
     icon: "🥫",
   },
   bottles: {
     id: "bottles",
     label: { ru: "Бутылки", en: "Bottles", kk: "Бөтелкелер", ko: "병" },
-    color: "bg-emerald-700",
     icon: "🍾",
   },
   clothes: {
     id: "clothes",
     label: { ru: "Одежда", en: "Clothes", kk: "Киім", ko: "의류" },
-    color: "bg-purple-700",
     icon: "👕",
   },
   electronics: {
     id: "electronics",
     label: { ru: "Электроника", en: "Electronics", kk: "Электроника", ko: "전자제품" },
-    color: "bg-orange-700",
     icon: "📱",
   },
   batteries: {
     id: "batteries",
     label: { ru: "Батарейки", en: "Batteries", kk: "Батареялар", ko: "건전지" },
-    color: "bg-red-700",
     icon: "🔋",
   },
   industrial: {
     id: "industrial",
     label: { ru: "Пром. отходы", en: "Industrial", kk: "Өнеркәсіп қалдықтары", ko: "산업폐기물" },
-    color: "bg-zinc-600",
     icon: "🏭",
   },
 };

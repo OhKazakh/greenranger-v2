@@ -29,9 +29,6 @@ export function FilterPanel({
     }
   };
 
-  const allSelected = selectedMaterials.length === ALL_MATERIALS.length;
-  const noneSelected = selectedMaterials.length === 0;
-
   const CATEGORIES: {
     value: LocationCategory | "all";
     labelKey: "map.categoryAll" | "map.categoryHub" | "map.categoryKiosk";
@@ -45,7 +42,7 @@ export function FilterPanel({
     <div className="flex flex-col gap-4">
       {/* Category tabs */}
       <div>
-        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">
+        <p className="heading text-sm text-foreground mb-2">
           {t("map.categoryLabel")}
         </p>
         <div className="flex flex-col gap-0.5">
@@ -79,53 +76,37 @@ export function FilterPanel({
         </div>
       </div>
 
-      {/* Material filters */}
+      {/* Material filters: none picked means everything is shown */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest">
-            {t("map.filterTitle")}
-          </p>
-          <button
-            onClick={() =>
-              allSelected
-                ? onMaterialsChange([])
-                : onMaterialsChange([...ALL_MATERIALS])
-            }
-            className="text-[11px] text-accent hover:underline"
-          >
-            {noneSelected || !allSelected
-              ? t("map.filterSelectAll")
-              : t("map.filterClearAll")}
-          </button>
+          <p className="heading text-sm text-foreground">{t("map.filterTitle")}</p>
+          {selectedMaterials.length > 0 && (
+            <button
+              onClick={() => onMaterialsChange([])}
+              className="text-xs font-medium text-accent hover:underline"
+            >
+              {t("map.filterClearAll")}
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-wrap gap-1.5">
           {ALL_MATERIALS.map((m) => {
-            const meta = MATERIALS[m];
-            const isActive = selectedMaterials.includes(m) || noneSelected;
+            const selected = selectedMaterials.includes(m);
             return (
               <button
                 key={m}
-                aria-pressed={selectedMaterials.includes(m)}
-                onClick={() => {
-                  if (noneSelected) {
-                    onMaterialsChange([m]);
-                  } else {
-                    toggleMaterial(m);
-                  }
-                }}
+                aria-pressed={selected}
+                onClick={() => toggleMaterial(m)}
                 className={cn(
-                  "flex items-center gap-2 text-[12.5px] px-2.5 py-1.5 rounded-lg transition-colors duration-150 text-left",
-                  isActive
-                    ? "text-foreground hover:bg-muted"
-                    : "text-muted-foreground opacity-40 hover:opacity-70"
+                  "flex items-center gap-1.5 rounded-lg px-2.5 min-h-10 md:min-h-8 text-[13px] font-medium transition-colors duration-150",
+                  selected
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-foreground hover:bg-border"
                 )}
               >
-                {/* Stroke icon — neutral color in filter, material color context */}
-                <span className="w-4 h-4 shrink-0 flex items-center justify-center text-muted-foreground">
-                  <MaterialIcon material={m} size={15} />
-                </span>
-                <span className="truncate flex-1">{meta.label[lang]}</span>
+                <MaterialIcon material={m} size={14} />
+                {MATERIALS[m].label[lang]}
               </button>
             );
           })}
