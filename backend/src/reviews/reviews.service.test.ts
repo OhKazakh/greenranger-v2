@@ -25,4 +25,43 @@ describe('reviews', () => {
       service(true, create).createReview('p', 'u', { rating: 5 }),
     ).rejects.toThrow('already reviewed');
   });
+
+  it('averages ratings and reports null when there are none', async () => {
+    const withRows = (rows: { rating: number }[]) =>
+      new ReviewsService({
+        location: {
+          findUnique: vi.fn().mockResolvedValue({ id: 'l', verified: true }),
+        },
+        review: { findMany: vi.fn().mockResolvedValue(rows) },
+      } as never);
+    expect(
+      await withRows([{ rating: 5 }, { rating: 2 }]).getReviews('p'),
+    ).toMatchObject({
+      avgRating: 3.5,
+      count: 2,
+    });
+    expect(await withRows([]).getReviews('p')).toMatchObject({
+      avgRating: null,
+      count: 0,
+    });
+  });
+
+  it("deletes only the caller's own review and 404s when there is none", async () => {
+    const del = vi.fn().mockResolvedValue({});
+    const make = (found: unknown) =>
+      new ReviewsService({
+        location: { findUnique: vi.fn().mockResolvedValue({ id: 'l' }) },
+        review: { findUnique: vi.fn().mockResolvedValue(found), delete: del },
+      } as never);
+    await expect(make(null).deleteReview('p', 'u')).rejects.toThrow(
+      'Review not found',
+    );
+    expect(del).not.toHaveBeenCalled();
+    await expect(make({ id: 'r' }).deleteReview('p', 'u')).resolves.toEqual({
+      success: true,
+    });
+    expect(del).toHaveBeenCalledWith({
+      where: { userId_locationId: { userId: 'u', locationId: 'l' } },
+    });
+  });
 });
