@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Route } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Route, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { useLang } from "@/context/LangContext";
 import { ALL_MATERIALS, MATERIALS } from "@/lib/constants";
 import { formatDistance } from "@/lib/geo";
@@ -12,8 +13,27 @@ import type { LatLng, Location, MaterialType } from "@/types";
 // Pick everything you are carrying and get one trip through the fewest points.
 export function TripPlanner({ origin, locations, onLocate }: { origin: LatLng | null; locations: Location[]; onLocate: () => void }) {
   const { t, lang } = useLang();
-  const [open, setOpen] = useState(false);
-  const [picked, setPicked] = useState<MaterialType[]>([]);
+  // A link like /map?trip=glass,paper opens with that list ready.
+  const fromUrl = () => {
+    const raw = new URLSearchParams(window.location.search).get("trip") ?? "";
+    return raw.split(",").filter((m): m is MaterialType => (ALL_MATERIALS as string[]).includes(m));
+  };
+  const [picked, setPicked] = useState<MaterialType[]>(fromUrl);
+  const [open, setOpen] = useState(() => fromUrl().length > 0);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (picked.length > 0) url.searchParams.set("trip", picked.join(","));
+    else url.searchParams.delete("trip");
+    window.history.replaceState(null, "", url);
+  }, [picked]);
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success(t("trip.copied"));
+    } catch {
+      toast.error(t("trip.copyFailed"));
+    }
+  };
   const trip = useMemo(
     () => (origin && picked.length > 0 ? planTrip(origin, locations, picked) : null),
     [origin, locations, picked]
@@ -49,6 +69,12 @@ export function TripPlanner({ origin, locations, onLocate }: { origin: LatLng | 
               </button>
             ))}
           </div>
+          {picked.length > 0 && (
+            <button type="button" onClick={share} className={cn(chip, "inline-flex items-center gap-1 border-border")}>
+              <Share2 className="h-3 w-3" aria-hidden="true" />
+              {t("trip.share")}
+            </button>
+          )}
           {picked.length > 0 && !origin && (
             <button type="button" onClick={onLocate} className={cn(chip, "border-border")}>
               {t("trip.locate")}

@@ -439,7 +439,10 @@
     "hint": "Pick everything you are carrying. I'll find the fewest stops.",
     "locate": "Use my location",
     "uncovered": "No open point takes:",
-    "open": "Open the route"
+    "open": "Open the route",
+    "share": "Copy link to this list",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy the link"
   },
   "board": {
     "title": "Top contributors",
