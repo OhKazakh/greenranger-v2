@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useLang } from "@/context/LangContext";
 import { useCity } from "@/context/useCity";
 import { ALL_MATERIALS, MATERIALS } from "@/lib/constants";
+import { daysSinceConfirmed, isFresh } from "@/lib/freshness";
 import {
   asksDrinkContainer,
   decide,
@@ -249,6 +250,13 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
                     <p className="font-semibold">
                       {target.location.name[lang]} · {formatDistance(target.distanceKm, lang)}
                     </p>
+                    {!seoul && (
+                      <p className="text-[11px] text-muted-foreground">
+                        {isFresh(target.location)
+                          ? t("classify.confirmedAgo").replace("{days}", String(daysSinceConfirmed(target.location)))
+                          : t("classify.unconfirmed")}
+                      </p>
+                    )}
                     <button onClick={onShow} className={cn(chip, "mt-1.5 flex items-center gap-1.5")}>
                       <MapPin className="w-3.5 h-3.5" />
                       {t("classify.showOnMap")}

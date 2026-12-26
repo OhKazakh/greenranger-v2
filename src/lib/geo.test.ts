@@ -37,6 +37,17 @@ describe("photoTarget", () => {
     expect(photoTarget(here, points, ["paper"])?.location.id).toBe("paper-near");
   });
 
+  it("prefers a confirmed point a short detour away over a nearer unconfirmed one", () => {
+    const at = (id: string, lat: number, lastConfirmedAt: string | null) =>
+      ({ id, position: { lat, lng: 71.43 }, materials: ["paper"], schedule: null, lastConfirmedAt }) as unknown as Location;
+    const now = new Date("2026-12-26T00:00:00Z");
+    const stale = at("stale-near", 51.101, null);
+    const fresh = at("fresh", 51.11, "2026-12-01T00:00:00Z");
+    const freshFar = at("fresh-far", 51.3, "2026-12-01T00:00:00Z");
+    expect(photoTarget(here, [stale, fresh], ["paper"], now)?.location.id).toBe("fresh");
+    expect(photoTarget(here, [stale, freshFar], ["paper"], now)?.location.id).toBe("stale-near");
+  });
+
   it("has nothing to highlight without a position, a material or a matching point", () => {
     expect(photoTarget(null, points, ["paper"])).toBeNull();
     expect(photoTarget(here, points, [])).toBeNull();

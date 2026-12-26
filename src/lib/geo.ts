@@ -1,5 +1,6 @@
 import type { LatLng, Lang, Location } from "@/types";
 import { cityOf } from "@/lib/cities";
+import { isFresh } from "@/lib/freshness";
 import { openStatus, type OpenStatus } from "@/lib/hours";
 
 // Great-circle distance between two points in kilometres (haversine).
@@ -64,6 +65,9 @@ export function directionsUrl(from: LatLng, to: LatLng): string {
 
 // The point to highlight for an item: the nearest one that takes any of its materials,
 // open ones first. Nothing to highlight until we know where the user is.
+// A confirmed point is worth this much extra distance over an unconfirmed one.
+const FRESH_DETOUR_KM = 2;
+
 export function photoTarget(
   origin: LatLng | null,
   locations: Location[],
@@ -72,5 +76,13 @@ export function photoTarget(
 ): NearbyLocation | null {
   if (!origin || materials.length === 0) return null;
   const matching = locations.filter((l) => materials.some((m) => l.materials.includes(m)));
-  return nearestOpenFirst(origin, matching, 1, now)[0] ?? null;
+  const ranked = nearestOpenFirst(origin, matching, matching.length, now);
+  const best = ranked[0];
+  if (!best || isFresh(best.location, now)) return best ?? null;
+  // The nearest is unconfirmed: a confirmed one with the same open status and a short
+  // detour is a safer answer to "will they take it?".
+  const safer = ranked.find(
+    (r) => r.status === best.status && isFresh(r.location, now) && r.distanceKm - best.distanceKm <= FRESH_DETOUR_KM
+  );
+  return safer ?? best;
 }

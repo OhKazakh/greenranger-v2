@@ -356,7 +356,9 @@
     "bin": "버리는 곳",
     "nearest": "이 품목을 받는 가장 가까운 장소",
     "showOnMap": "지도에서 보기",
-    "useLocation": "내 위치 사용"
+    "useLocation": "내 위치 사용",
+    "confirmedAgo": "{days}일 전에 확인됨",
+    "unconfirmed": "최근 확인되지 않았어요. 가기 전에 전화해 보세요"
   },
   "footer": {
     "privacy": "개인정보 처리방침"

@@ -356,7 +356,9 @@
     "bin": "It goes in",
     "nearest": "Nearest place that takes it",
     "showOnMap": "Show on map",
-    "useLocation": "Use my location"
+    "useLocation": "Use my location",
+    "confirmedAgo": "Confirmed {days} days ago",
+    "unconfirmed": "Not confirmed recently, call ahead if you can"
   },
   "footer": {
     "privacy": "Privacy policy"
