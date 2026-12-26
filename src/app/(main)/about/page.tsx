@@ -40,6 +40,7 @@ export default function AboutPage() {
         <div className="flex flex-col sm:flex-row gap-3 mt-8">
           <ButtonLink href="/map" size="lg">{t("about.openMap")}</ButtonLink>
           <ButtonLink href="/submit" size="lg" variant="outline">{t("about.addPoint")}</ButtonLink>
+          <ButtonLink href="/seoul-gaps" size="lg" variant="outline">{t("about.gaps")}</ButtonLink>
         </div>
       </section>
 

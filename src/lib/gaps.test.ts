@@ -18,7 +18,7 @@ describe("gapGrid", () => {
     expect(grid.cells.length).toBe(grid.rows * grid.cols);
   });
 
-  it("sorts a distance into one of four bands", () => {
-    expect([0.2, 0.5, 0.9, 1.5, 2.5, Infinity].map(gapBand)).toEqual([0, 0, 1, 2, 3, 3]);
+  it("sorts a distance into a band, with grey past 5 km", () => {
+    expect([0.2, 0.5, 0.9, 1.5, 2.5, 5, 5.1, Infinity].map(gapBand)).toEqual([0, 0, 1, 2, 3, 3, 4, 4]);
   });
 });

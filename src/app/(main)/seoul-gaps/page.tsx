@@ -2,18 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLang } from "@/context/LangContext";
-import { gapBand, gapGrid, shareWithin, type GapGrid } from "@/lib/gaps";
+import { formatDistance } from "@/lib/geo";
+import { gapBand, gapGrid, NO_DATA_KM, shareWithin, type GapGrid } from "@/lib/gaps";
 import { getSeoulPoints } from "@/lib/seoul";
 import { cn } from "@/lib/utils";
 import type { Location } from "@/types";
 
 const KINDS = ["clothes", "batteries"] as const;
 // Near to far; the last band is "nothing within 2 km".
-const BAND_FILL = ["#16a34a", "#84cc16", "#facc15", "#dc2626"];
+const BAND_FILL = ["#16a34a", "#84cc16", "#facc15", "#dc2626", "#64748b"];
 const CELL_PX = 12;
 
 export default function SeoulGapsPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [points, setPoints] = useState<Location[] | null>(null);
   const [kind, setKind] = useState<(typeof KINDS)[number]>("clothes");
   const [failed, setFailed] = useState(false);
@@ -26,7 +27,7 @@ export default function SeoulGapsPage() {
     () => (points ? gapGrid(points.filter((p) => p.materials.includes(kind))) : null),
     [points, kind]
   );
-  const labels = [t("gaps.band0"), t("gaps.band1"), t("gaps.band2"), t("gaps.band3")];
+  const labels = [t("gaps.band0"), t("gaps.band1"), t("gaps.band2"), t("gaps.band3"), t("gaps.band4")];
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
@@ -74,8 +75,10 @@ export default function SeoulGapsPage() {
                 width={CELL_PX}
                 height={CELL_PX}
                 fill={BAND_FILL[gapBand(c.km)]}
-                fillOpacity={0.75}
-              />
+                fillOpacity={c.km > NO_DATA_KM ? 0.25 : 0.75}
+              >
+                <title>{Number.isFinite(c.km) ? formatDistance(c.km, lang) : t("gaps.band4")}</title>
+              </rect>
             ))}
           </svg>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">

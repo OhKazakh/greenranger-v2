@@ -166,7 +166,8 @@
     "role": "SeoulTech student · developer",
     "contactLabel": "Contact",
     "openMap": "Open map",
-    "addPoint": "Add a point"
+    "addPoint": "Add a point",
+    "gaps": "Seoul coverage gaps"
   },
   "common": {
     "loading": "Loading...",
@@ -458,14 +459,22 @@
     "title": "Seoul coverage gaps",
     "subtitle": "How far each 1 km square of Seoul is from the nearest collection point.",
     "caveat": "Distance only: the open data has no housing or population. Seoul points come from 11 district datasets, so a red square may mean a district that publishes no file, not a real gap.",
-    "share": "{pct}% of squares have a point within 1 km.",
+    "share": "{pct}% of squares near the data have a point within 1 km.",
     "band0": "within 500 m",
     "band1": "500 m to 1 km",
     "band2": "1 to 2 km",
-    "band3": "more than 2 km",
+    "band3": "2 to 5 km",
     "kind": {
       "clothes": "Clothing boxes",
       "batteries": "Batteries and lamps"
-    }
+    },
+    "band4": "no data nearby"
+  },
+  "hint": {
+    "title": "New here? Three steps",
+    "close": "Close",
+    "step1": "Take a photo of the item, or pick a material.",
+    "step2": "Tap Use my location to see the nearest point that is open now.",
+    "step3": "Open the route. Confirm the point when you are there, so the next person knows."
   }
 }

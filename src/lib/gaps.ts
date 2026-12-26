@@ -45,8 +45,19 @@ export function gapGrid(points: Location[], cellKm = 1, city: keyof typeof CITIE
 
 export const GAP_STEPS_KM = [0.5, 1, 2] as const;
 
-// 0 = within 500 m ... 3 = more than 2 km from anything
-export const gapBand = (km: number) => GAP_STEPS_KM.findIndex((s) => km <= s) === -1 ? 3 : GAP_STEPS_KM.findIndex((s) => km <= s);
+// Further than this from every point there is no data to judge by: the river, the hills and
+// the districts with no file all look the same, so those squares are left grey, not red.
+export const NO_DATA_KM = 5;
 
-export const shareWithin = (grid: GapGrid, km: number) =>
-  grid.cells.filter((c) => c.km <= km).length / grid.cells.length;
+// 0 = within 500 m ... 3 = 2 to 5 km, 4 = no data nearby
+export const gapBand = (km: number) => {
+  if (km > NO_DATA_KM) return 4;
+  const i = GAP_STEPS_KM.findIndex((s) => km <= s);
+  return i === -1 ? 3 : i;
+};
+
+// Share of squares with a point within km, among squares that have data nearby.
+export const shareWithin = (grid: GapGrid, km: number) => {
+  const judged = grid.cells.filter((c) => c.km <= NO_DATA_KM);
+  return judged.length === 0 ? 0 : judged.filter((c) => c.km <= km).length / judged.length;
+};

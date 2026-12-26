@@ -11,6 +11,7 @@ import { LocationDetailPanel } from "@/components/map/LocationDetailPanel";
 import { FilterPanel } from "@/components/map/FilterPanel";
 import { MapControls } from "@/components/map/MapControls";
 import { NearestPanel } from "@/components/map/NearestPanel";
+import { FirstVisitHint } from "@/components/map/FirstVisitHint";
 import { TripPlanner } from "@/components/map/TripPlanner";
 import { WhatIsThis } from "@/components/map/WhatIsThis";
 import { useLang } from "@/context/LangContext";
@@ -277,6 +278,8 @@ export default function MapContainer() {
   };
 
   const whatIsThis = (
+    <>
+    <FirstVisitHint />
     <WhatIsThis
       hasOrigin={origin !== null}
       target={target}
@@ -285,6 +288,7 @@ export default function MapContainer() {
       onLocate={locateUser}
       onShow={() => target && handleMarkerClick(target.location)}
     />
+    </>
   );
 
   const nearestPanel = (
