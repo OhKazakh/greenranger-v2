@@ -18,6 +18,7 @@ export default function SeoulGapsPage() {
   const [points, setPoints] = useState<Location[] | null>(null);
   const [kind, setKind] = useState<(typeof KINDS)[number]>("clothes");
   const [failed, setFailed] = useState(false);
+  const [sel, setSel] = useState<{ row: number; col: number; km: number } | null>(null);
 
   useEffect(() => {
     getSeoulPoints().then(setPoints).catch(() => setFailed(true));
@@ -76,11 +77,20 @@ export default function SeoulGapsPage() {
                 height={CELL_PX}
                 fill={BAND_FILL[gapBand(c.km)]}
                 fillOpacity={c.km > NO_DATA_KM ? 0.25 : 0.75}
+                stroke={sel?.row === c.row && sel?.col === c.col ? "#fff" : undefined}
+                strokeWidth={2}
+                onMouseEnter={() => setSel(c)}
+                onClick={() => setSel(c)}
               >
                 <title>{Number.isFinite(c.km) ? formatDistance(c.km, lang) : t("gaps.band4")}</title>
               </rect>
             ))}
           </svg>
+          <p className="mt-2 text-sm min-h-5" aria-live="polite">
+            {sel
+              ? t("gaps.here").replace("{d}", Number.isFinite(sel.km) ? formatDistance(sel.km, lang) : t("gaps.band4"))
+              : t("gaps.tap")}
+          </p>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
             {labels.map((label, i) => (
               <li key={label} className="flex items-center gap-1.5">

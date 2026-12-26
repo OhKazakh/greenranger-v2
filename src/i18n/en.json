@@ -459,6 +459,8 @@
     "yourScore": "Your score: {score} ({badge})"
   },
   "gaps": {
+    "tap": "Tap or hover a square to see how far the nearest point is.",
+    "here": "Nearest point from this square: {d}",
     "title": "Seoul coverage gaps",
     "subtitle": "How far each 1 km square of Seoul is from the nearest collection point.",
     "caveat": "Distance only: the open data has no housing or population. Seoul points come from 11 district datasets, so a red square may mean a district that publishes no file, not a real gap.",
