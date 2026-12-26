@@ -287,7 +287,11 @@
     "badCoords": "Координаттар қате",
     "roleAdmin": "Әкімші",
     "roleUser": "Пайдаланушы",
-    "usersTitle": "Пайдаланушылар"
+    "usersTitle": "Пайдаланушылар",
+    "tabReports": "Шағымдар",
+    "noReports": "Ашық шағым жоқ.",
+    "reportFixed": "Түзетілді",
+    "reportDismiss": "Қабылдамау"
   },
   "validation": {
     "nameMin": "Кемінде 3 таңба",

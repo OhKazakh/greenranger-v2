@@ -287,7 +287,11 @@
     "badCoords": "좌표가 올바르지 않습니다",
     "roleAdmin": "관리자",
     "roleUser": "사용자",
-    "usersTitle": "사용자"
+    "usersTitle": "사용자",
+    "tabReports": "신고",
+    "noReports": "열린 신고가 없습니다.",
+    "reportFixed": "수정함",
+    "reportDismiss": "무시"
   },
   "validation": {
     "nameMin": "3자 이상 입력하세요",

@@ -287,7 +287,11 @@
     "badCoords": "Некорректные координаты",
     "roleAdmin": "Админ",
     "roleUser": "Пользователь",
-    "usersTitle": "Пользователи"
+    "usersTitle": "Пользователи",
+    "tabReports": "Жалобы",
+    "noReports": "Открытых жалоб нет.",
+    "reportFixed": "Исправлено",
+    "reportDismiss": "Отклонить"
   },
   "validation": {
     "nameMin": "Минимум 3 символа",

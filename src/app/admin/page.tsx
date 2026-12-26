@@ -9,7 +9,7 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/context/LangContext";
-import { adminGetAllLocations, adminSetVerified, adminDeleteLocation, adminGetUsers, adminUpdateLocation } from "@/lib/api";
+import { adminGetAllLocations, adminSetVerified, adminDeleteLocation, adminGetUsers, adminUpdateLocation, adminGetReports, adminResolveReport, type AdminReport } from "@/lib/api";
 import type { AdminUser, AdminLocationUpdate } from "@/lib/api";
 import { MATERIALS, ALL_MATERIALS } from "@/lib/constants";
 import { MaterialBadge } from "@/components/shared/MaterialBadge";
@@ -374,9 +374,10 @@ export default function AdminPage() {
   const { user, isLoading: authLoading } = useAuth();
   const { t } = useLang();
   const router = useRouter();
-  const [tab, setTab] = useState<"locations" | "users">("locations");
+  const [tab, setTab] = useState<"locations" | "users" | "reports">("locations");
   const [locations, setLocations] = useState<Location[]>([]);
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [reports, setReports] = useState<AdminReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState<"all" | "hub" | "kiosk">("all");
@@ -391,8 +392,8 @@ export default function AdminPage() {
   }, [user, authLoading, router]);
 
   const fetchAll = useCallback(() => {
-    Promise.all([adminGetAllLocations(), adminGetUsers()])
-      .then(([locs, usrs]) => { setLocations(locs); setUsers(usrs); })
+    Promise.all([adminGetAllLocations(), adminGetUsers(), adminGetReports()])
+      .then(([locs, usrs, reps]) => { setLocations(locs); setUsers(usrs); setReports(reps); })
       .catch(() => toast.error(t("locations.loadError")))
       .finally(() => setLoading(false));
   }, [t]);
@@ -497,6 +498,13 @@ export default function AdminPage() {
             tab === "users" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground")}
         >
           <Users className="w-3.5 h-3.5" /> {t("admin.tabUsers")} {users.length > 0 && <span className="text-xs bg-muted-foreground/20 px-1.5 py-0.5 rounded-full">{users.length}</span>}
+        </button>
+        <button
+          onClick={() => setTab("reports")}
+          className={cn("flex items-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition-colors",
+            tab === "reports" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground")}
+        >
+          {t("admin.tabReports")} {reports.length > 0 && <span className="text-xs bg-muted-foreground/20 px-1.5 py-0.5 rounded-full">{reports.length}</span>}
         </button>
       </div>
 
@@ -603,6 +611,39 @@ export default function AdminPage() {
           )}
         </div>
       </>}
+
+      {tab === "reports" && (
+        <div className="bg-card border border-border rounded-xl overflow-hidden">
+          {reports.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-muted-foreground">{t("admin.noReports")}</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {reports.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <a href={`/locations/${r.location.slug}`} className="font-semibold underline">{r.location.nameEn}</a>
+                    <span className="text-muted-foreground"> · {t(`trust.kinds.${r.kind}`)} · {r.user.name}</span>
+                    {r.note && <p className="text-muted-foreground">{r.note}</p>}
+                  </div>
+                  {(["RESOLVED", "DISMISSED"] as const).map((status) => (
+                    <button
+                      key={status}
+                      className="rounded-md border border-border px-3 py-1.5 hover:bg-muted"
+                      onClick={() =>
+                        adminResolveReport(r.id, status)
+                          .then(() => setReports((all) => all.filter((x) => x.id !== r.id)))
+                          .catch(() => toast.error(t("trust.error")))
+                      }
+                    >
+                      {status === "RESOLVED" ? t("admin.reportFixed") : t("admin.reportDismiss")}
+                    </button>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {tab === "users" && (
         <div className="bg-card border border-border rounded-xl overflow-hidden">

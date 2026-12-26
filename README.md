@@ -20,6 +20,9 @@ them on one map.
   the phone
 - Details per point: address, hours, phone, what they actually accept
 - User reviews and ratings
+- Each point shows when someone last confirmed it. Signed-in users can confirm a
+  point is still open, or report that it is closed, has wrong hours or address, or
+  no longer takes what is listed. Reports go to an admin tab
 - Anyone can submit a missing point; an admin reviews it before it goes live
 - English, Russian, Kazakh and Korean
 - Light and dark themes

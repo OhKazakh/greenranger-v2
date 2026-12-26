@@ -287,7 +287,11 @@
     "badCoords": "Invalid coordinates",
     "roleAdmin": "Admin",
     "roleUser": "User",
-    "usersTitle": "Users"
+    "usersTitle": "Users",
+    "tabReports": "Reports",
+    "noReports": "No open reports.",
+    "reportFixed": "Fixed",
+    "reportDismiss": "Dismiss"
   },
   "validation": {
     "nameMin": "At least 3 characters",
