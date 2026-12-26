@@ -453,5 +453,19 @@
     },
     "show": "Show me on the contributor board",
     "yourScore": "Your score: {score} ({badge})"
+  },
+  "gaps": {
+    "title": "Seoul coverage gaps",
+    "subtitle": "How far each 1 km square of Seoul is from the nearest collection point.",
+    "caveat": "Distance only: the open data has no housing or population. Seoul points come from 11 district datasets, so a red square may mean a district that publishes no file, not a real gap.",
+    "share": "{pct}% of squares have a point within 1 km.",
+    "band0": "within 500 m",
+    "band1": "500 m to 1 km",
+    "band2": "1 to 2 km",
+    "band3": "more than 2 km",
+    "kind": {
+      "clothes": "Clothing boxes",
+      "batteries": "Batteries and lamps"
+    }
   }
 }
