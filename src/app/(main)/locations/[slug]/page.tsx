@@ -324,13 +324,15 @@ export default function LocationDetailPage() {
           <Share2 className="h-4 w-4" />
           {t("location.share")}
         </button>
-        <a
-          href={`mailto:danbaluanov@gmail.com?subject=${encodeURIComponent(`GreenRanger: ${location.name.en}`)}&body=${encodeURIComponent(`${window.location.href}\n\n`)}`}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 hover:bg-muted"
-        >
-          <Flag className="h-4 w-4" />
-          {t("location.report")}
-        </a>
+        {isSeoulSlug(location.slug) && (
+          <a
+            href={`mailto:danbaluanov@gmail.com?subject=${encodeURIComponent(`GreenRanger: ${location.name.en}`)}&body=${encodeURIComponent(`${window.location.href}\n\n`)}`}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 hover:bg-muted"
+          >
+            <Flag className="h-4 w-4" />
+            {t("location.report")}
+          </a>
+        )}
       </div>
     </div>
   );
