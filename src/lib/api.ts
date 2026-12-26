@@ -84,6 +84,7 @@ function toLocation(r: any): Location {
     phone: r.phone ?? null,
     website: r.website ?? null,
     photos: r.photos ?? [],
+    lastConfirmedAt: r.lastConfirmedAt ?? null,
     createdAt: r.createdAt,
   };
 }
@@ -283,4 +284,34 @@ export async function getMe(): Promise<User | null> {
   } catch {
     return null;
   }
+}
+
+export type ReportKind = "CLOSED" | "WRONG_HOURS" | "WRONG_ADDRESS" | "NOT_ACCEPTED" | "OTHER";
+
+export async function confirmPoint(slug: string): Promise<{ lastConfirmedAt: string }> {
+  return apiFetch(`/locations/${slug}/confirm`, { method: "POST" });
+}
+
+export async function reportPoint(slug: string, kind: ReportKind, note?: string): Promise<void> {
+  await apiFetch(`/locations/${slug}/reports`, {
+    method: "POST",
+    body: JSON.stringify({ kind, note: note || undefined }),
+  });
+}
+
+export interface AdminReport {
+  id: string;
+  kind: ReportKind;
+  note: string | null;
+  createdAt: string;
+  location: { id: string; slug: string; nameEn: string };
+  user: { id: string; name: string };
+}
+
+export async function adminGetReports(): Promise<AdminReport[]> {
+  return apiFetch<AdminReport[]>("/admin/reports");
+}
+
+export async function adminResolveReport(id: string, status: "RESOLVED" | "DISMISSED"): Promise<void> {
+  await apiFetch(`/admin/reports/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
 }

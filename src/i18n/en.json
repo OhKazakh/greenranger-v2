@@ -404,5 +404,26 @@
       "food": "Squeeze out the water. Bones, shells, eggshells, hard pits, onion skins and tea bags are not food waste: they go in the general waste bag. The bin or bag to use depends on your building and district.",
       "general": "Use the official pay-as-you-throw bag sold in your district. For leaves and plants, check with your district office."
     }
+  },
+  "trust": {
+    "confirmedOn": "Confirmed {date}",
+    "unconfirmed": "Nobody has confirmed this point recently",
+    "confirmBtn": "Still open and accepting this",
+    "confirmed": "Thanks, confirmed.",
+    "reportBtn": "Report a problem",
+    "reportTitle": "What is wrong?",
+    "kinds": {
+      "CLOSED": "It is closed",
+      "WRONG_HOURS": "The hours are wrong",
+      "WRONG_ADDRESS": "The address or pin is wrong",
+      "NOT_ACCEPTED": "It doesn't take what is listed",
+      "OTHER": "Something else"
+    },
+    "notePlaceholder": "Optional details…",
+    "send": "Send report",
+    "sent": "Report sent. An admin will check it.",
+    "already": "You have already reported this.",
+    "login": "Log in to confirm or report this point.",
+    "error": "Could not send. Try again."
   }
 }

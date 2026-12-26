@@ -22,6 +22,7 @@ import { wikimediaFilePage } from "@/lib/utils";
 import type { Location } from "@/types";
 import dynamic from "next/dynamic";
 import { ReviewSection } from "@/components/shared/ReviewSection";
+import { PointTrust } from "@/components/shared/PointTrust";
 
 // Mini-map: we keep this as a plain import because the detail page
 // is already "use client", so Leaflet won't run on the server here.
@@ -304,6 +305,9 @@ export default function LocationDetailPage() {
       {!isSeoulSlug(location.slug) && (
         <>
           <Separator className="mb-6" />
+          <div className="mb-6">
+            <PointTrust slug={location.slug} lastConfirmedAt={location.lastConfirmedAt} />
+          </div>
           <div className="mb-6">
             <ReviewSection slug={location.slug} />
           </div>

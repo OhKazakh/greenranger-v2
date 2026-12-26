@@ -95,6 +95,7 @@ export function toSeoulLocation([id, kind, district, address, lat, lng]: SeoulRo
     website: null,
     photos: [],
     verified: false,
+    lastConfirmedAt: null,
     createdAt: "2026-12-16",
   };
 }

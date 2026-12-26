@@ -49,6 +49,7 @@ export interface Location {
   website: string | null;
   photos: string[];              // array of image URLs (empty = no photos)
   verified: boolean;             // manually confirmed as active
+  lastConfirmedAt: string | null; // ISO date; null = nobody has vouched for it
   createdAt: string;             // ISO date string
 }
 
