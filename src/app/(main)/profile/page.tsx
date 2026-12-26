@@ -7,7 +7,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { DeleteAccount } from "@/components/shared/DeleteAccount";
 import { useAuth } from "@/context/AuthContext";
 import { useLang } from "@/context/LangContext";
-import { getMyActivity, type MyActivity } from "@/lib/api";
+import { getMyActivity, getMyBoard, setShowOnBoard, type MyActivity, type MyBoard } from "@/lib/api";
 import type { Lang } from "@/types";
 
 function localeFor(lang: Lang) {
@@ -43,6 +43,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"reviews" | "submissions">("reviews");
   const [loadFailed, setLoadFailed] = useState(false);
+  const [board, setBoard] = useState<MyBoard | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -50,6 +51,10 @@ export default function ProfilePage() {
       .then(setData)
       .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (isAuthenticated) getMyBoard().then(setBoard).catch(() => {});
   }, [isAuthenticated]);
 
   if (authLoading) {
@@ -84,6 +89,26 @@ export default function ProfilePage() {
           <p className="text-sm text-muted-foreground">{user?.email}</p>
         </div>
       </div>
+
+      {board && (
+        <div className="mb-6 rounded-lg border border-border p-3 text-sm">
+          <p className="font-medium">
+            {t("board.yourScore").replace("{score}", String(board.score)).replace("{badge}", t(`board.badge.${board.badge}`))}
+          </p>
+          <label className="mt-2 flex items-center gap-2 text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={board.showOnBoard}
+              onChange={(e) => {
+                const show = e.target.checked;
+                setBoard({ ...board, showOnBoard: show });
+                setShowOnBoard(show).catch(() => setBoard((b) => b && { ...b, showOnBoard: !show }));
+              }}
+            />
+            {t("board.show")}
+          </label>
+        </div>
+      )}
 
       <div className="flex gap-1 mb-5 border-b border-border">
         {(["reviews", "submissions"] as const).map((key) => (

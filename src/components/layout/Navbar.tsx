@@ -21,6 +21,7 @@ const NAV_LINKS: { href: string; labelKey: TKey }[] = [
   { href: "/map", labelKey: "nav.map" },
   { href: "/locations", labelKey: "nav.locations" },
   { href: "/submit", labelKey: "nav.submit" },
+  { href: "/board", labelKey: "nav.board" },
   { href: "/about", labelKey: "nav.about" },
 ];
 

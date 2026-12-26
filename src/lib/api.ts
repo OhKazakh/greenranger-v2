@@ -315,3 +315,22 @@ export async function adminGetReports(): Promise<AdminReport[]> {
 export async function adminResolveReport(id: string, status: "RESOLVED" | "DISMISSED"): Promise<void> {
   await apiFetch(`/admin/reports/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
 }
+
+export type Badge = "newcomer" | "regular" | "ranger";
+
+export interface BoardRow {
+  name: string;
+  score: number;
+  badge: Badge;
+}
+
+export interface MyBoard {
+  score: number;
+  badge: Badge;
+  showOnBoard: boolean;
+}
+
+export const getBoard = () => apiFetch<BoardRow[]>("/board");
+export const getMyBoard = () => apiFetch<MyBoard>("/board/me");
+export const setShowOnBoard = (showOnBoard: boolean) =>
+  apiFetch<{ showOnBoard: boolean }>("/board/me", { method: "PATCH", body: JSON.stringify({ showOnBoard }) });

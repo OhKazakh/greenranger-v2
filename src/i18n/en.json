@@ -11,7 +11,8 @@
     "profile": "Profile",
     "menu": "Menu",
     "themeLight": "Light theme",
-    "themeDark": "Dark theme"
+    "themeDark": "Dark theme",
+    "board": "Contributors"
   },
   "map": {
     "title": "Recycling Points Map",
@@ -438,5 +439,19 @@
     "locate": "Use my location",
     "uncovered": "No open point takes:",
     "open": "Open the route"
+  },
+  "board": {
+    "title": "Top contributors",
+    "subtitle": "People who keep the map accurate. Only first names are shown.",
+    "empty": "Nobody yet. Confirm a point to be first.",
+    "points": "points",
+    "how": "A confirmation is 1 point, a report that led to a fix is 3, a point you added that went live is 5.",
+    "badge": {
+      "newcomer": "Newcomer",
+      "regular": "Regular",
+      "ranger": "Ranger"
+    },
+    "show": "Show me on the contributor board",
+    "yourScore": "Your score: {score} ({badge})"
   }
 }

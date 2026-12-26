@@ -11,7 +11,8 @@
     "profile": "프로필",
     "menu": "메뉴",
     "themeLight": "라이트 테마",
-    "themeDark": "다크 테마"
+    "themeDark": "다크 테마",
+    "board": "기여자"
   },
   "map": {
     "title": "분리수거 장소 지도",
@@ -438,5 +439,19 @@
     "locate": "내 위치 사용",
     "uncovered": "지금 받는 곳이 없어요:",
     "open": "경로 열기"
+  },
+  "board": {
+    "title": "인기 기여자",
+    "subtitle": "지도를 정확하게 지켜 주는 분들입니다. 이름만 표시됩니다.",
+    "empty": "아직 아무도 없어요. 장소를 확인하고 첫 번째가 되어 보세요.",
+    "points": "점",
+    "how": "확인은 1점, 수정으로 이어진 신고는 3점, 등록되어 공개된 장소는 5점입니다.",
+    "badge": {
+      "newcomer": "새싹",
+      "regular": "단골",
+      "ranger": "레인저"
+    },
+    "show": "기여자 목록에 나를 표시",
+    "yourScore": "내 점수: {score} ({badge})"
   }
 }
