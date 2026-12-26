@@ -47,7 +47,7 @@ export function Navbar() {
         onClick={onClick}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "text-sm font-medium transition-colors duration-150",
+          "text-sm font-medium whitespace-nowrap transition-colors duration-150",
           isActive
             ? "text-accent"
             : "text-muted-foreground hover:text-foreground"
@@ -73,13 +73,13 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden xl:flex items-center gap-6">
           {NAV_LINKS.map((link) => (
             <NavLink key={link.href} href={link.href} labelKey={link.labelKey} />
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden xl:flex items-center gap-2 shrink-0 whitespace-nowrap">
           <CitySwitcher />
           <LanguageSwitcher />
           <ThemeToggle />
@@ -130,7 +130,7 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="md:hidden flex items-center gap-2">
+        <div className="xl:hidden flex items-center gap-2">
           <ThemeToggle />
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger aria-label={t("nav.menu")} className="inline-flex items-center justify-center h-11 w-11 rounded-lg hover:bg-muted transition-colors text-foreground">
