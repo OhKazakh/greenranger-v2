@@ -11,6 +11,7 @@ import { LocationDetailPanel } from "@/components/map/LocationDetailPanel";
 import { FilterPanel } from "@/components/map/FilterPanel";
 import { MapControls } from "@/components/map/MapControls";
 import { NearestPanel } from "@/components/map/NearestPanel";
+import { TripPlanner } from "@/components/map/TripPlanner";
 import { WhatIsThis } from "@/components/map/WhatIsThis";
 import { useLang } from "@/context/LangContext";
 import { setCity, useCity } from "@/context/useCity";
@@ -300,6 +301,8 @@ export default function MapContainer() {
     />
   );
 
+  const tripPlanner = <TripPlanner origin={origin} locations={locations} onLocate={locateUser} />;
+
   const mapOptions: google.maps.MapOptions = useMemo(
     () => ({
       disableDefaultUI: true,
@@ -350,6 +353,7 @@ export default function MapContainer() {
           {whatIsThis}
           <div className="border-t border-border my-4" />
           {nearestPanel}
+          {tripPlanner}
           <div className="border-t border-border my-4" />
           <FilterPanel
             selectedMaterials={selectedMaterials}
@@ -625,6 +629,7 @@ export default function MapContainer() {
                 {whatIsThis}
                 <div className="border-t border-border my-4" />
                 {nearestPanel}
+          {tripPlanner}
                 <div className="border-t border-border my-4" />
                 <FilterPanel
                   selectedMaterials={selectedMaterials}

@@ -431,5 +431,12 @@
     "already": "You have already reported this.",
     "login": "Log in to confirm or report this point.",
     "error": "Could not send. Try again."
+  },
+  "trip": {
+    "title": "Plan a trip",
+    "hint": "Pick everything you are carrying. I'll find the fewest stops.",
+    "locate": "Use my location",
+    "uncovered": "No open point takes:",
+    "open": "Open the route"
   }
 }
