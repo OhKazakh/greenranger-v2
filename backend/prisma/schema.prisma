@@ -15,11 +15,12 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  submissions         Location[] @relation("SubmittedBy")
+  submissions         Location[]           @relation("SubmittedBy")
   reviews             Review[]
+  confirmations       Confirmation[]
+  reports             PointReport[]
   passwordResetTokens PasswordResetToken[]
 }
-
 
 enum Role {
   USER
@@ -32,9 +33,9 @@ model Location {
   category LocationCategory
   verified Boolean          @default(false)
 
-  nameRu    String
-  nameEn    String
-  nameKk    String
+  nameRu String
+  nameEn String
+  nameKk String
 
   descriptionRu String
   descriptionEn String
@@ -60,20 +61,25 @@ model Location {
   submittedBy   User?   @relation("SubmittedBy", fields: [submittedById], references: [id])
   submittedById String?
 
-  reviews Review[]
+  reviews       Review[]
+  confirmations Confirmation[]
+  reports       PointReport[]
+
+  // Last time a visitor or an admin vouched that the point is open and takes what it lists.
+  lastConfirmedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Review {
-  id         String   @id @default(cuid())
-  rating     Int
-  comment    String?
-  createdAt  DateTime @default(now())
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
 
-  user       User     @relation(fields: [userId], references: [id])
-  userId     String
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
 
   location   Location @relation(fields: [locationId], references: [id])
   locationId String
@@ -95,4 +101,48 @@ model PasswordResetToken {
 enum LocationCategory {
   hub
   kiosk
+}
+
+// One row per person and point: confirming again moves the date instead of adding a row.
+model Confirmation {
+  id          String   @id @default(cuid())
+  confirmedAt DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  locationId String
+
+  @@unique([userId, locationId])
+}
+
+enum ReportKind {
+  CLOSED
+  WRONG_HOURS
+  WRONG_ADDRESS
+  NOT_ACCEPTED
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model PointReport {
+  id         String       @id @default(cuid())
+  kind       ReportKind
+  note       String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId     String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  locationId String
+
+  @@index([status, createdAt])
+  @@index([locationId])
 }

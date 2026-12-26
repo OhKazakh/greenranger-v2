@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { LocationsModule } from './locations/locations.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { UsersModule } from './users/users.module';
+import { TrustModule } from './trust/trust.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { UsersModule } from './users/users.module';
     LocationsModule,
     ReviewsModule,
     UsersModule,
+    TrustModule,
   ],
   controllers: [AppController],
 })
