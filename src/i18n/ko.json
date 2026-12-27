@@ -353,7 +353,9 @@
       "textile": "섬유",
       "food": "음식물",
       "vegetation": "식물·낙엽",
-      "trash": "일반쓰레기"
+      "trash": "일반쓰레기",
+      "battery": "건전지",
+      "electronics": "전자제품"
     },
     "bin": "버리는 곳",
     "nearest": "이 품목을 받는 가장 가까운 장소",

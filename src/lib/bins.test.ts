@@ -24,6 +24,8 @@ describe("bins", () => {
   it("puts look-alike items where they belong", () => {
     expect(binForClass("cardboard")).toBe("paper");
     expect(binForClass("food")).toBe("food");
+    expect(binForClass("battery")).toBe("batteries");
+    expect(binForClass("electronics")).toBe("electronics");
     expect(binForMaterial("aluminium")).toBe("metal");
     expect(binForMaterial("batteries")).toBe("batteries");
   });

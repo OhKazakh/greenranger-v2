@@ -10,6 +10,8 @@ CLASSES = [
     "food",
     "vegetation",
     "trash",
+    "battery",
+    "electronics",
 ]
 
 # Source folder name -> our class.

@@ -1,7 +1,8 @@
-"""Index both datasets and split them 70/15/15 into train, val and test.
+"""Index the two waste datasets and split them 70/15/15 into train, val and test.
 
 The split is stratified by source and class with a fixed seed, so every run
-gets the same test set. Output: data/splits.csv (path, source, label, split).
+gets the same test set. Everyday photos from openimages.csv keep the split written
+there, by photographer. Output: data/splits.csv (path, source, label, split).
 """
 
 import csv
@@ -46,11 +47,19 @@ def split(rows):
     return rows
 
 
+def everyday(manifest):
+    """Rows for the downloaded Open Images photos, with the split from the manifest."""
+    with open(manifest, newline="") as f:
+        rows = [{"path": f"openimages/{r['label']}/{r['id']}.jpg", "source": "openimages",
+                 "label": r["label"], "split": r["split"]} for r in csv.DictReader(f)]
+    return [r for r in rows if (DATA / r["path"]).exists()]
+
+
 def main():
-    """Index both datasets, split them and write data/splits.csv."""
+    """Index the datasets, split them and write data/splits.csv."""
     rows = index(DATA / "realwaste" / "realwaste-main" / "RealWaste", REALWASTE, "realwaste")
     rows += index(DATA / "trashnet" / "dataset-resized", TRASHNET, "trashnet")
-    rows = split(rows)
+    rows = split(rows) + everyday(Path(__file__).parent / "openimages.csv")
 
     with open(DATA / "splits.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=["path", "source", "label", "split"])

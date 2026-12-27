@@ -12,6 +12,8 @@ export const WASTE_CLASSES = [
   "food",
   "vegetation",
   "trash",
+  "battery",
+  "electronics",
 ] as const;
 
 export type WasteClass = (typeof WASTE_CLASSES)[number];
@@ -27,6 +29,8 @@ export const CLASS_MATERIALS: Record<WasteClass, MaterialType[]> = {
   food: [],
   vegetation: [],
   trash: [],
+  battery: ["batteries"],
+  electronics: ["electronics"],
 };
 
 // Fandomats and most hubs take drink bottles and cans as "bottles"/"aluminium".

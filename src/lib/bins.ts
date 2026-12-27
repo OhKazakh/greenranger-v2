@@ -32,6 +32,8 @@ const CLASS_BINS: Record<WasteClass, Bin> = {
   food: "food",
   vegetation: "general",
   trash: "general",
+  battery: "batteries",
+  electronics: "electronics",
 };
 
 const MATERIAL_BINS: Record<MaterialType, Bin> = {

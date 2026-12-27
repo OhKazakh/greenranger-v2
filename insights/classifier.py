@@ -29,6 +29,8 @@ CLASS_MATERIALS = {
     "food": [],
     "vegetation": [],
     "trash": [],
+    "battery": ["batteries"],
+    "electronics": ["electronics"],
 }
 
 # The model can't tell a PET bottle from a bag, or a can from a pan, so for these two classes the app asks.
@@ -86,7 +88,7 @@ def classify(image):
 
 
 def threshold():
-    """The confidence below which the app asks the user instead of answering (0.71)."""
+    """The confidence below which the app asks the user instead of answering (0.63)."""
     return load_model()[2]
 
 

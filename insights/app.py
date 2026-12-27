@@ -212,7 +212,7 @@ def photo_section(origin):
             label_visibility="collapsed",
         )
         if cls == "other":
-            # None of the three: the user picks any material, including ones the model can't see (batteries).
+            # None of the three: the user picks any material, such as lamps or tyres the model does not know.
             material = st.pills(
                 t("wit_pick_material"),
                 list(MATERIALS),
