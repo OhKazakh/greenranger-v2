@@ -1,27 +1,27 @@
 {
-  "test_images": 1789,
-  "test_accuracy": 0.9429849077697038,
+  "test_images": 1841,
+  "test_accuracy": 0.9407930472569256,
   "test_accuracy_by_source": {
-    "realwaste": 0.9396067415730337,
-    "trashnet": 0.9366754617414248,
-    "openimages": 0.9498567335243553
+    "realwaste": 0.9353932584269663,
+    "trashnet": 0.9287598944591029,
+    "openimages": 0.952
   },
   "test_recall_by_class": {
-    "cardboard": 0.9418604651162791,
-    "paper": 0.9375,
-    "plastic": 0.916030534351145,
-    "glass": 0.933920704845815,
-    "metal": 0.9570957095709571,
+    "cardboard": 0.9593023255813954,
+    "paper": 0.9278846153846154,
+    "plastic": 0.9045801526717557,
+    "glass": 0.9559471365638766,
+    "metal": 0.9438943894389439,
     "textile": 0.9722222222222222,
     "food": 1.0,
     "vegetation": 0.9692307692307692,
-    "trash": 0.8947368421052632,
-    "battery": 0.6428571428571429,
+    "trash": 0.8736842105263158,
+    "battery": 0.825,
     "electronics": 0.9893048128342246
   },
-  "test_top3_accuracy": 0.9944102850754611,
-  "threshold": 0.63,
+  "test_top3_accuracy": 0.9902227050516024,
+  "threshold": 0.58,
   "threshold_target_precision": 0.98,
-  "test_share_above_threshold": 0.9155953046394634,
-  "test_accuracy_above_threshold": 0.9761904761904762
+  "test_share_above_threshold": 0.8940793047256925,
+  "test_accuracy_above_threshold": 0.982989064398542
 }

@@ -1,6 +1,9 @@
 import csv
 from pathlib import Path
 
+import torch
+
+from blend import blend
 from classes import CLASSES, REALWASTE, TRASHNET
 from fetch_openimages import crop_box
 
@@ -29,7 +32,7 @@ def test_a_photographer_is_only_in_one_split():
     """No photographer's pictures are in both training and test."""
     splits = {}
     for r in EVERYDAY:
-        splits.setdefault(r["author_url"], set()).add(r["split"])
+        splits.setdefault(r["author_url"] or r["author"], set()).add(r["split"])
     assert all(len(s) == 1 for s in splits.values())
 
 
@@ -37,3 +40,11 @@ def test_crop_keeps_a_margin_and_stays_inside_the_image():
     """The crop adds 20% of the longer side around the box, cut off at the image edge."""
     assert crop_box((1000, 500), [0.4, 0.6, 0.4, 0.6]) == (360, 160, 640, 340)
     assert crop_box((1000, 500), [0.0, 1.0, 0.0, 1.0]) == (0, 0, 1000, 500)
+
+
+def test_blend_averages_weights_and_keeps_counters():
+    """A 75% blend sits three quarters of the way to the new weights."""
+    old = {"w": torch.tensor([0.0]), "n": torch.tensor(3)}
+    new = {"w": torch.tensor([4.0]), "n": torch.tensor(5)}
+    mixed = blend(old, new, 0.75)
+    assert mixed["w"].item() == 3.0 and mixed["n"].item() == 5
