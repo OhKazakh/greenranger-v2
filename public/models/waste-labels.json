@@ -8,7 +8,9 @@
     "textile",
     "food",
     "vegetation",
-    "trash"
+    "trash",
+    "battery",
+    "electronics"
   ],
-  "threshold": 0.71
+  "threshold": 0.63
 }

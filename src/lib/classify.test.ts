@@ -35,6 +35,11 @@ describe("class to material mapping", () => {
     expect(materialsFor("cardboard")).toEqual(["paper"]);
   });
 
+  it("sends batteries and electronics to the points that take them", () => {
+    expect(materialsFor("battery")).toEqual(["batteries"]);
+    expect(materialsFor("electronics")).toEqual(["electronics"]);
+  });
+
   it("gives no filter for things no point takes", () => {
     for (const cls of ["food", "vegetation", "trash"] as const) {
       expect(materialsFor(cls)).toEqual([]);

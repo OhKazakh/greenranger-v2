@@ -353,7 +353,9 @@
       "textile": "Textile",
       "food": "Food waste",
       "vegetation": "Plants and leaves",
-      "trash": "Mixed trash"
+      "trash": "Mixed trash",
+      "battery": "Battery",
+      "electronics": "Electronics"
     },
     "bin": "It goes in",
     "nearest": "Nearest place that takes it",

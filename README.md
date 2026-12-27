@@ -38,33 +38,40 @@ Render, database on Neon.
 ## Photo classifier
 
 `ml/` has the training code. The model is MobileNetV3-Large (ImageNet weights)
-fine-tuned on 7,279 photos from two public datasets, split 70/15/15 with a
-fixed seed. The test set (1,091 photos) is only used once, at the end.
+fine-tuned on 11,597 photos: 7,279 from two waste datasets and 4,318 everyday
+photos from Open Images. Each part is split into training, validation and test;
+everyday photos are split by photographer. The test set (1,789 photos) is only
+used once per released model, at the end.
 
-| | |
-|---|---|
-| Test accuracy | 94.6% (RealWaste 94.9%, TrashNet 93.9%) |
-| Right answer in top 3 | 99.3% |
-| Model file | 8.5 MB ONNX, fp16 weights |
-| Inference | about 20 ms per photo in Chromium on an M3 laptop, one thread |
+| Test photos | This model | Previous model |
+|---|---|---|
+| Waste datasets (1,091) | 93.9% | 94.6% |
+| Everyday photos, the 6 classes both know (483) | 95.2% | 62.5% |
+| Everyday electronics (187) | 98.9% | not a class |
+| Everyday batteries (28) | 64.3% | not a class |
+
+Over all test photos it gets 94.3% right, and 99.4% have the right answer in
+the top 3. The model file is 8.5 MB (ONNX, fp16 weights) and takes about 20 ms
+per photo in Chromium on an M3 laptop, one thread.
 
 Full numbers are in `ml/results/metrics.json`, and the confusion matrix is in
 `ml/results/confusion_matrix.png`.
 
-The model has 9 classes: cardboard, paper, plastic, glass, metal, textile,
-food, vegetation and mixed trash. `src/lib/classify.ts` maps them to the map's
-materials. Food, vegetation and mixed trash map to nothing, because no point
-on the map takes them. Neither dataset has batteries or electronics, so the
-model can't recognise those; users pick them by hand.
+The model has 11 classes: cardboard, paper, plastic, glass, metal, textile,
+food, vegetation, mixed trash, battery and electronics. `src/lib/classify.ts`
+maps them to the map's materials. Food, vegetation and mixed trash map to
+nothing, because no point on the map takes them. Batteries are the weakest
+class: there were only 95 photos to learn from, and 10 of the 28 test photos
+were wrong.
 
-If the top class is below 0.71 confidence, the app shows the top 3 and lets
-the user choose. It never filters the map on a guess below that. The 0.71 is
+If the top class is below 0.63 confidence, the app shows the top 3 and lets
+the user choose. It never filters the map on a guess below that. The 0.63 is
 the lowest value where at least 98% of answers were right on the validation
-set. On the test set, 85% of photos clear it, and 98.3% of those are right.
+set. On the test set, 92% of photos clear it, and 97.6% of those are right.
 
-An int8 version was 4.7 MB but dropped to 67% validation accuracy, so it isn't
-used. These numbers are from dataset photos; phone photos of single items in a
-kitchen will differ.
+An int8 version was 4.7 MB but dropped to 20% validation accuracy, so it isn't
+used. There were no everyday photos of food, vegetation or mixed trash, so
+those three are only measured on the waste datasets.
 
 To retrain:
 
@@ -72,8 +79,9 @@ To retrain:
 cd ml
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 # put RealWaste in data/realwaste/ and TrashNet in data/trashnet/
+.venv/bin/python fetch_openimages.py
 .venv/bin/python prepare_data.py
-.venv/bin/python train.py
+.venv/bin/python search.py --until 11:00   # tries settings until then, keeps the best
 .venv/bin/python export.py
 .venv/bin/python evaluate.py
 ```
@@ -86,6 +94,9 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 - **TrashNet**: G. Thung and M. Yang (2016),
   [github.com/garythung/trashnet](https://github.com/garythung/trashnet).
   2,527 images, MIT license.
+- **Open Images V7**: Google, [storage.googleapis.com/openimages](https://storage.googleapis.com/openimages/web/index.html).
+  4,318 photos, CC BY 2.0, cropped to the object. `ml/openimages.csv` lists each
+  photo's author, licence and page.
 
 ## Data
 
