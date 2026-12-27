@@ -1,9 +1,9 @@
 {
   "arch": "mobilenet_v3_large",
   "shipped": "fp16_weights",
-  "val_accuracy_int8": 0.2025099828864803,
-  "val_accuracy_fp16_weights": 0.9526525955504849,
-  "val_accuracy_fp32": 0.9532230462065031,
+  "val_accuracy_int8": 0.5574680732926152,
+  "val_accuracy_fp16_weights": 0.9461410327595781,
+  "val_accuracy_fp32": 0.9461410327595781,
   "size_mb_int8": 4.74,
   "size_mb_fp16_weights": 8.46,
   "size_mb_fp32": 16.86

@@ -1,12 +1,14 @@
 """Download the everyday photos listed in openimages.csv.
 
-They come from Open Images V7, are cropped to the object's box where there is
-one, and are saved small. The csv keeps each photo's author, licence and page.
+Most come from Open Images V7; more battery photos come from Wikimedia Commons
+and Flickr. They are cropped to the object's box where there is one, and are
+saved small. The csv keeps each photo's author, licence and page.
 """
 
 import csv
 import io
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -18,6 +20,8 @@ MANIFEST = ROOT / "openimages.csv"
 OUT = ROOT / "data" / "openimages"
 SHORT_SIDE = 288
 MARGIN = 0.2
+WIKIMEDIA = ".wikimedia.org/"
+HEADERS = {"User-Agent": "waste-photo-fetch/1.0"}
 
 
 def crop_box(size, box, margin=MARGIN):
@@ -36,7 +40,8 @@ def fetch(row):
         return None
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(row["url"], timeout=30) as r:
+            request = urllib.request.Request(row["url"], headers=HEADERS)
+            with urllib.request.urlopen(request, timeout=30) as r:
                 image = Image.open(io.BytesIO(r.read()), formats=("JPEG",)).convert("RGB")
             if row["box"]:
                 image = image.crop(crop_box(image.size, [float(v) for v in row["box"].split()]))
@@ -48,16 +53,29 @@ def fetch(row):
             return None
         except OSError as err:
             error = f"{row['id']}: {err}"
-            time.sleep(attempt + 1)
+            wait = err.headers.get("Retry-After", "") if isinstance(err, urllib.error.HTTPError) else ""
+            time.sleep(int(wait) if wait.isdigit() else attempt + 1)
+    return error
+
+
+def fetch_slowly(row):
+    """Save one Wikimedia photo, then pause: it refuses fast downloads."""
+    new = not (OUT / row["label"] / f"{row['id']}.jpg").exists()
+    error = fetch(row)
+    if new:
+        time.sleep(2)
     return error
 
 
 def main():
-    """Download every photo in the csv, 32 at a time."""
+    """Download every photo in the csv: Wikimedia one at a time, the rest 32 at a time."""
     with open(MANIFEST) as f:
         rows = list(csv.DictReader(f))
+    slow = [r for r in rows if WIKIMEDIA in r["url"]]
+    fast = [r for r in rows if WIKIMEDIA not in r["url"]]
     with ThreadPoolExecutor(32) as pool:
-        errors = [e for e in pool.map(fetch, rows) if e]
+        errors = [e for e in pool.map(fetch, fast) if e]
+    errors += [e for e in map(fetch_slowly, slow) if e]
     print(f"{len(rows) - len(errors)} of {len(rows)} photos in {OUT}")
     print("\n".join(errors[:20]))
 

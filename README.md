@@ -38,19 +38,18 @@ Render, database on Neon.
 ## Photo classifier
 
 `ml/` has the training code. The model is MobileNetV3-Large (ImageNet weights)
-fine-tuned on 11,597 photos: 7,279 from two waste datasets and 4,318 everyday
-photos from Open Images. Each part is split into training, validation and test;
-everyday photos are split by photographer. The test set (1,789 photos) is only
-used once per released model, at the end.
+fine-tuned on 11,959 photos: 7,279 from two waste datasets and 4,680 everyday
+photos from Open Images, Wikimedia Commons and Flickr. Each part is split into
+training, validation and test; everyday photos are split by photographer. The
+test set (1,841 photos) is only used once per released model, at the end.
 
 | Test photos | This model | Previous model |
 |---|---|---|
-| Waste datasets (1,091) | 93.9% | 94.6% |
-| Everyday photos, the 6 classes both know (483) | 95.2% | 62.5% |
-| Everyday electronics (187) | 98.9% | not a class |
-| Everyday batteries (28) | 64.3% | not a class |
+| Waste datasets (1,091) | 93.3% | 93.9% |
+| Everyday photos, all 8 classes (750) | 95.2% | 92.3% |
+| Everyday batteries (80) | 82.5% | 58.8% |
 
-Over all test photos it gets 94.3% right, and 99.4% have the right answer in
+Over all test photos it gets 94.1% right, and 99.0% have the right answer in
 the top 3. The model file is 8.5 MB (ONNX, fp16 weights) and takes about 20 ms
 per photo in Chromium on an M3 laptop, one thread.
 
@@ -60,16 +59,20 @@ Full numbers are in `ml/results/metrics.json`, and the confusion matrix is in
 The model has 11 classes: cardboard, paper, plastic, glass, metal, textile,
 food, vegetation, mixed trash, battery and electronics. `src/lib/classify.ts`
 maps them to the map's materials. Food, vegetation and mixed trash map to
-nothing, because no point on the map takes them. Batteries are the weakest
-class: there were only 95 photos to learn from, and 10 of the 28 test photos
-were wrong.
+nothing, because no point on the map takes them. Batteries are still the weakest
+class: 14 of the 80 test photos were wrong, after training on 357.
 
-If the top class is below 0.63 confidence, the app shows the top 3 and lets
-the user choose. It never filters the map on a guess below that. The 0.63 is
+The model is a blend: 75% of the best new one and 25% of the previous release
+(`ml/blend.py`). On the validation photos that kept most of the gain on
+batteries and lost less on the other classes. The two checkpoints aren't in the
+repo, so the steps below give a similar model, not this exact file.
+
+If the top class is below 0.58 confidence, the app shows the top 3 and lets
+the user choose. It never filters the map on a guess below that. The 0.58 is
 the lowest value where at least 98% of answers were right on the validation
-set. On the test set, 92% of photos clear it, and 97.6% of those are right.
+set. On the test set, 89% of photos clear it, and 98.3% of those are right.
 
-An int8 version was 4.7 MB but dropped to 20% validation accuracy, so it isn't
+An int8 version was 4.7 MB but dropped to 56% validation accuracy, so it isn't
 used. There were no everyday photos of food, vegetation or mixed trash, so
 those three are only measured on the waste datasets.
 
@@ -82,7 +85,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python fetch_openimages.py
 .venv/bin/python prepare_data.py
 .venv/bin/python search.py --until 11:00   # tries settings until then, keeps the best
-.venv/bin/python export.py
+.venv/bin/python export.py       # exports the best one, without blending
 .venv/bin/python evaluate.py
 ```
 
@@ -95,8 +98,12 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
   [github.com/garythung/trashnet](https://github.com/garythung/trashnet).
   2,527 images, MIT license.
 - **Open Images V7**: Google, [storage.googleapis.com/openimages](https://storage.googleapis.com/openimages/web/index.html).
-  4,318 photos, CC BY 2.0, cropped to the object. `ml/openimages.csv` lists each
-  photo's author, licence and page.
+  4,318 photos, CC BY 2.0, cropped to the object.
+- **Wikimedia Commons and Flickr**: 362 more battery photos under CC BY, CC BY-SA,
+  CC0 or public domain.
+
+`ml/openimages.csv` lists the author, licence and page of every photo from the
+last two groups.
 
 ## Data
 
