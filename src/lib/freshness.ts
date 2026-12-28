@@ -9,6 +9,7 @@ export function daysSinceConfirmed(location: Pick<Location, "lastConfirmedAt">, 
 }
 
 export function isFresh(location: Pick<Location, "lastConfirmedAt">, now = new Date()): boolean {
-  const days = daysSinceConfirmed(location, now);
-  return days !== null && days <= STALE_AFTER_DAYS;
+  if (!location.lastConfirmedAt) return false;
+  // Compare exact time, not whole days: the API calls 180.5 days old stale.
+  return now.getTime() - Date.parse(location.lastConfirmedAt) <= STALE_AFTER_DAYS * 86_400_000;
 }
