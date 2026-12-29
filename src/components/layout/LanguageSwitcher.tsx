@@ -21,7 +21,7 @@ export function LanguageSwitcher() {
           key={code}
           onClick={() => setLang(code)}
           className={cn(
-            "px-2.5 py-1 rounded-md text-xs font-semibold transition-all duration-150",
+            "phone-press min-h-11 min-w-11 md:min-h-0 md:min-w-0 px-2.5 py-1 rounded-md text-sm md:text-xs font-semibold transition-all duration-150",
             lang === code
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"

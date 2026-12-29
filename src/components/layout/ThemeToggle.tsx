@@ -16,7 +16,7 @@ export function ThemeToggle() {
 
   // The server can't know the visitor's appearance, so render a stable placeholder until mounted.
 
-  const size = "h-11 w-11 md:h-8 md:w-8";
+  const size = "phone-press h-11 w-11 md:h-8 md:w-8";
 
   if (!mounted) {
     return (

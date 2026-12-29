@@ -27,7 +27,7 @@ export function FirstVisitHint() {
     <div className="mb-4 rounded-xl border border-accent/40 bg-accent/10 p-3 text-sm">
       <div className="flex items-start justify-between gap-2">
         <p className="font-semibold">{t("hint.title")}</p>
-        <button type="button" onClick={close} aria-label={t("hint.close")} className="shrink-0">
+        <button type="button" onClick={close} aria-label={t("hint.close")} className="shrink-0 max-md:-m-3 max-md:flex max-md:size-11 max-md:items-center max-md:justify-center">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

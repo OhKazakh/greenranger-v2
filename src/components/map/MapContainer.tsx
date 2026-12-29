@@ -27,10 +27,13 @@ import {
 import { getLocationBySlug, getLocations } from "@/lib/api";
 import { nearestOpenFirst, photoTarget } from "@/lib/geo";
 import { pinIconUrl, pinSize } from "@/lib/pins";
-import { useFocusTrap } from "@/lib/useFocusTrap";
+import { MobileSheet } from "@/components/ui/mobile-sheet";
+import { Button } from "@/components/ui/button";
+import { LocationHelp } from "@/components/map/LocationHelp";
+import { locate, LocateError, type LocateReason } from "@/lib/locate";
 import type { LatLng, Location, MaterialType, LocationCategory } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { useIsPhone } from "@/lib/useIsPhone";
 
 // Visual only — MarkerClusterer draws the count on top via its text styling.
 function clusterIconUrl(): string {
@@ -50,6 +53,8 @@ const NEAREST_COUNT = 3;
 export default function MapContainer() {
   const { t, lang } = useLang();
   const city = useCity();
+  const isPhone = useIsPhone();
+  const sidebarRef = useRef<HTMLElement>(null);
   const { resolvedTheme } = useTheme();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -82,7 +87,10 @@ export default function MapContainer() {
 
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [filterOpen, setFilterOpen] = useState(false);
+  const [sheet, setSheet] = useState<{ open: boolean; mode: "search" | "photo" }>({ open: false, mode: "search" });
+  const [locationHelpOpen, setLocationHelpOpen] = useState(false);
+  const [helpReason, setHelpReason] = useState<LocateReason>("denied");
+  const helpVisible = useRef(false);
 
   const [origin, setOrigin] = useState<LatLng | null>(null);
   const [picking, setPicking] = useState(false);
@@ -109,11 +117,26 @@ export default function MapContainer() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
-  // Mobile filter sheet: trap focus, close on Escape, give focus back to its opener.
-  const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-  const closeSheet = useCallback(() => setFilterOpen(false), []);
-  useFocusTrap(filterOpen, closeSheet, sheetRef, openerRef);
+  const closeSheet = useCallback(() => setSheet((current) => ({ ...current, open: false })), []);
+  const sheetVisible = useRef(false);
+  const afterSheetClose = useRef<(() => void) | null>(null);
+  const afterHelpClose = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    // Past phone width no sheet is mounted, so it never reports that it closed.
+    if (!isPhone) sheetVisible.current = false;
+    else if (sheet.open) sheetVisible.current = true;
+  }, [sheet.open, isPhone]);
+  // Release the outgoing sheet’s focus trap before opening another modal.
+  const closeSheetThen = useCallback((action: () => void) => {
+    if (isPhone && sheetVisible.current) {
+      afterSheetClose.current = action;
+      closeSheet();
+    } else {
+      closeSheet();
+      action();
+    }
+  }, [isPhone, closeSheet]);
 
   // next-themes resolves the theme only after hydration, so the map can be
   // created with the wrong style. Re-apply styles whenever the theme (or the
@@ -189,7 +212,7 @@ export default function MapContainer() {
     setOrigin(pos);
     setPicking(false);
     // The drawer is mobile-only; reopening it there brings the results into view.
-    setFilterOpen(true);
+    setSheet((current) => ({ ...current, mode: current.open ? current.mode : "search", open: true }));
 
     const map = mapRef.current;
     if (!map) return;
@@ -204,31 +227,31 @@ export default function MapContainer() {
     map.fitBounds(bounds, 80);
   }, [filtered]);
 
-  const locateUser = useCallback(() => {
+  const locateUser = useCallback(async () => {
     if (locating) return;
-    if (!navigator.geolocation) {
-      toast.error(t("map.geoUnavailable"));
-      return;
-    }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setLocating(false);
-        const pos = { lat: coords.latitude, lng: coords.longitude };
-        if (insideCity(pos, city)) focusOrigin(pos);
-        else toast.error(t("nearest.outsideCity", { in: t(`city.${city}In`) }));
-      },
-      () => {
-        setLocating(false);
-        toast.error(t("map.geoError"));
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
-  }, [locating, focusOrigin, t, city]);
+    try {
+      const pos = await locate();
+      if (insideCity(pos, city)) {
+        if (helpVisible.current) afterHelpClose.current = () => focusOrigin(pos);
+        else focusOrigin(pos);
+      } else toast.error(t("nearest.outsideCity", { in: t(`city.${city}In`) }));
+      setLocationHelpOpen(false);
+    } catch (error) {
+      setHelpReason(error instanceof LocateError ? error.reason : "unavailable");
+      if (helpVisible.current) toast.error(t("map.geoError"));
+      closeSheetThen(() => {
+        helpVisible.current = true;
+        setLocationHelpOpen(true);
+      });
+    } finally {
+      setLocating(false);
+    }
+  }, [locating, focusOrigin, t, city, closeSheetThen]);
 
   const togglePicking = () => {
     // Close the mobile drawer so the map underneath can be tapped.
-    if (!picking) setFilterOpen(false);
+    if (!picking) closeSheet();
     setPicking(!picking);
   };
 
@@ -238,12 +261,11 @@ export default function MapContainer() {
   };
 
   const handleMarkerClick = useCallback((loc: Location) => {
-    setSelectedLocation(loc);
-    setFilterOpen(false);
+    closeSheetThen(() => setSelectedLocation(loc));
     if (mapRef.current) {
       mapRef.current.panTo({ lat: loc.position.lat, lng: loc.position.lng });
     }
-  }, []);
+  }, [closeSheetThen]);
 
   // After a photo sets the filter, frame the origin and its new nearest points.
   const [photoApplied, setPhotoApplied] = useState(0);
@@ -349,7 +371,7 @@ export default function MapContainer() {
   return (
     <div className="relative w-full h-full flex">
       <h1 className="sr-only md:hidden">{t("map.title")}</h1>
-      <aside className="hidden md:flex flex-col w-64 shrink-0 border-r border-border bg-background overflow-y-auto overscroll-contain scroll-clean">
+      <aside ref={sidebarRef} className="hidden md:flex flex-col w-64 shrink-0 border-r border-border bg-background overflow-y-auto overscroll-contain scroll-clean">
         <div className="p-4">
           <h1 className="heading text-sm font-bold text-foreground mb-4">
             {t("map.title")}
@@ -519,12 +541,12 @@ export default function MapContainer() {
         <MapControls map={mapRef} locating={locating} onLocate={locateUser} />
 
         {picking && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-background/95 border border-accent/40 text-accent text-xs font-medium rounded-xl pl-3 pr-2 py-2 shadow-lg whitespace-nowrap">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 bg-background/95 border border-accent/40 text-accent text-sm md:text-xs font-medium rounded-xl pl-3 pr-2 py-2 shadow-lg w-max max-w-[calc(100%-9rem)] md:max-w-none md:whitespace-nowrap">
             {t("nearest.pickHint")}
             <button
               onClick={() => setPicking(false)}
               aria-label={t("common.cancel")}
-              className="flex items-center justify-center w-11 h-11 -my-3.5 -mr-2"
+              className="phone-press flex items-center justify-center w-11 h-11 -my-3.5 -mr-2"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -538,7 +560,7 @@ export default function MapContainer() {
               <p className="text-sm text-muted-foreground">{t("map.dataError")}</p>
               <button
                 onClick={loadData}
-                className="text-xs text-accent hover:underline mt-1 block mx-auto"
+                className="phone-press min-h-11 md:min-h-0 text-sm md:text-xs text-accent hover:underline mt-1 block mx-auto"
               >
                 {t("common.retry")}
               </button>
@@ -555,7 +577,7 @@ export default function MapContainer() {
                   setSelectedMaterials([]);
                   setSelectedCategory("all");
                 }}
-                className="text-xs text-accent hover:underline mt-1 block mx-auto"
+                className="phone-press min-h-11 md:min-h-0 text-sm md:text-xs text-accent hover:underline mt-1 block mx-auto"
               >
                 {t("map.filterClearAll")}
               </button>
@@ -568,83 +590,100 @@ export default function MapContainer() {
           onClose={() => setSelectedLocation(null)}
         />
 
-        <button
-          onClick={(e) => {
-            openerRef.current = e.currentTarget;
-            setFilterOpen(!filterOpen);
-          }}
-          aria-expanded={filterOpen}
-          className={cn(
-            "md:hidden absolute top-4 left-4 z-10",
-            "flex items-center gap-2 px-3.5 min-h-11 rounded-xl shadow-lg",
-            "bg-background/95 border border-border text-sm font-medium",
-            filterOpen && "text-accent"
-          )}
-        >
-          <Search className="w-4 h-4" />
-          {t("map.searchAndFilters")}
-          {selectedMaterials.length > 0 && (
-            <span className="ml-1 bg-accent text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-              {selectedMaterials.length}
-            </span>
-          )}
-        </button>
+        <div className="md:hidden absolute top-4 inset-x-4 z-10 flex items-stretch gap-2">
+          <button
+            onClick={(e) => {
+              openerRef.current = e.currentTarget;
+              setSelectedLocation(null);
+              setSheet({ open: true, mode: "search" });
+            }}
+            aria-expanded={sheet.open && sheet.mode === "search"}
+            className="phone-press flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-background/95 px-4 text-sm font-medium shadow-lg"
+          >
+            <Search className="size-5 shrink-0" />
+            <span className="min-w-0 text-left">{t("map.searchAndFilters")}</span>
+            {(selectedMaterials.length > 0 || selectedCategory !== "all") && (
+              <span className="ml-auto flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-sm text-accent-foreground">
+                {selectedMaterials.length + (selectedCategory !== "all" ? 1 : 0)}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={(e) => {
+              openerRef.current = e.currentTarget;
+              setSelectedLocation(null);
+              setSheet({ open: true, mode: "photo" });
+            }}
+            aria-label={t("classify.title")}
+            aria-expanded={sheet.open && sheet.mode === "photo"}
+            className="phone-press flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full bg-primary px-3 text-primary-foreground shadow-lg"
+          >
+            <Camera className="size-5" />
+          </button>
+        </div>
 
-        <button
-          onClick={(e) => {
-            openerRef.current = e.currentTarget;
-            setFilterOpen(true);
+        {!locationHelpOpen && <MobileSheet
+          open={sheet.open}
+          onClose={closeSheet}
+          finalFocus={openerRef}
+          onOpenChangeComplete={(open) => {
+            sheetVisible.current = open;
+            if (!open) {
+              const action = afterSheetClose.current;
+              afterSheetClose.current = null;
+              action?.();
+            }
           }}
-          className={cn(
-            "md:hidden absolute top-[4.25rem] left-4 z-10",
-            "flex items-center gap-2 px-3.5 min-h-11 rounded-xl shadow-lg",
-            "bg-primary text-primary-foreground text-sm font-medium"
-          )}
+          title={t(sheet.mode === "photo" ? "classify.title" : "map.searchAndFilters")}
+          footer={sheet.mode === "search" ? (
+            <Button onClick={closeSheet} className="phone-press min-h-12 w-full text-sm">
+              {t("map.showPoints", { count: filtered.length })}
+            </Button>
+          ) : undefined}
         >
-          <Camera className="w-4 h-4" />
-          {t("classify.title")}
-        </button>
-
-        {filterOpen && (
-          <>
-            <div
-              className="md:hidden absolute inset-0 z-[15] bg-black/40 backdrop-fade-in"
-              onClick={() => setFilterOpen(false)}
+          {sheet.mode === "photo" ? (
+            <WhatIsThis
+              hideTitle
+              hasOrigin={origin !== null}
+              target={target}
+              onApply={applyPhotoMaterials}
+              onReset={() => setPhotoMaterials([])}
+              onLocate={locateUser}
+              onShow={() => target && handleMarkerClick(target.location)}
             />
-            <div
-              ref={sheetRef}
-              role="dialog"
-              aria-label={t("map.searchAndFilters")}
-              className="md:hidden absolute bottom-0 left-0 right-0 z-20 bg-background rounded-t-2xl border-t border-border max-h-[70vh] overflow-y-auto overscroll-contain slide-up"
-            >
-              <div className="flex items-center justify-between px-4 pt-4 pb-2">
-                <h2 className="heading text-sm font-bold">
-                  {t("map.searchAndFilters")}
-                </h2>
-                <button
-                  onClick={() => setFilterOpen(false)}
-                  aria-label={t("common.close")}
-                  className="flex items-center justify-center w-11 h-11 -m-2"
-                >
-                  <X className="w-4 h-4 text-muted-foreground" />
-                </button>
-              </div>
-              <div className="px-4 pb-8">
-                {whatIsThis}
-                <div className="border-t border-border my-4" />
-                {nearestPanel}
-          {tripPlanner}
-                <div className="border-t border-border my-4" />
-                <FilterPanel
-                  selectedMaterials={selectedMaterials}
-                  selectedCategory={selectedCategory}
-                  onMaterialsChange={changeMaterials}
-                  onCategoryChange={changeCategory}
-                />
-              </div>
-            </div>
-          </>
-        )}
+          ) : (
+            <>
+              <FirstVisitHint />
+              {nearestPanel}
+              {tripPlanner}
+              <div className="border-t border-border my-4" />
+              <FilterPanel
+                selectedMaterials={selectedMaterials}
+                selectedCategory={selectedCategory}
+                onMaterialsChange={changeMaterials}
+                onCategoryChange={changeCategory}
+              />
+            </>
+          )}
+        </MobileSheet>}
+        <LocationHelp
+          open={locationHelpOpen}
+          reason={helpReason}
+          onClose={() => setLocationHelpOpen(false)}
+          onClosed={() => {
+            helpVisible.current = false;
+            const action = afterHelpClose.current;
+            afterHelpClose.current = null;
+            action?.();
+          }}
+          locating={locating}
+          onRetry={locateUser}
+          onEnterAddress={() => {
+            if (isPhone) setSheet({ open: true, mode: "search" });
+            else sidebarRef.current?.querySelector<HTMLInputElement>('input:not([type="file"])')?.focus();
+          }}
+          onPick={() => { closeSheet(); setPicking(true); }}
+        />
       </div>
     </div>
   );

@@ -45,20 +45,20 @@ export function FilterPanel({
         <p className="heading text-sm text-foreground mb-2">
           {t("map.categoryLabel")}
         </p>
-        <div className="flex flex-col gap-0.5">
+        <div className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 md:flex md:flex-col md:gap-0.5 md:rounded-none md:bg-transparent md:p-0">
           {CATEGORIES.map(({ value, labelKey }) => (
             <button
               key={value}
               onClick={() => onCategoryChange(value)}
               aria-pressed={selectedCategory === value}
               className={cn(
-                "text-left text-[12.5px] px-2.5 py-1.5 rounded-lg transition-colors duration-150 font-medium",
+                "phone-press min-h-11 md:min-h-0 text-center md:text-left text-sm md:text-[12.5px] md:leading-normal px-2.5 py-1.5 rounded-lg transition-colors duration-150 font-medium",
                 selectedCategory === value
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              <span className="flex items-center gap-2">
+              <span className="flex flex-col md:flex-row justify-center md:justify-start items-center gap-1 md:gap-2 [overflow-wrap:anywhere] md:[overflow-wrap:normal]">
                 {value !== "all" && (
                   <span
                     aria-hidden="true"
@@ -78,12 +78,12 @@ export function FilterPanel({
 
       {/* Material filters: none picked means everything is shown */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between min-h-11 md:min-h-0 md:mb-2">
           <p className="heading text-sm text-foreground">{t("map.filterTitle")}</p>
           {selectedMaterials.length > 0 && (
             <button
               onClick={() => onMaterialsChange([])}
-              className="text-xs font-medium text-accent hover:underline"
+              className="phone-press min-h-11 md:min-h-0 text-sm md:text-xs font-medium text-accent hover:underline"
             >
               {t("map.filterClearAll")}
             </button>
@@ -99,7 +99,7 @@ export function FilterPanel({
                 aria-pressed={selected}
                 onClick={() => toggleMaterial(m)}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-lg px-2.5 min-h-10 md:min-h-8 text-[13px] font-medium transition-colors duration-150",
+                  "phone-press flex items-center gap-1.5 rounded-lg px-2.5 min-h-11 md:min-h-8 text-sm md:text-[13px] md:leading-normal font-medium transition-colors duration-150",
                   selected
                     ? "bg-primary text-primary-foreground"
                     : "bg-muted text-foreground hover:bg-border"
