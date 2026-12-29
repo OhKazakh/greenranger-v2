@@ -34,7 +34,8 @@
     "geoUnavailable": "Geolocation is not supported by your browser",
     "geoError": "Couldn't determine your location",
     "dataError": "Failed to load points",
-    "searchAndFilters": "Search & filters"
+    "searchAndFilters": "Search & filters",
+    "showPoints": "Show {{count}} points"
   },
   "location": {
     "closedOn": "closed on {{day}}",
@@ -483,5 +484,32 @@
     "step1": "Take a photo of the item, or pick a material.",
     "step2": "Tap My location to see the nearest point that is open now.",
     "step3": "Open the route. Confirm the point when you are there, so the next person knows."
+  },
+  "locationHelp": {
+    "title": "Location is turned off for this site",
+    "why": "We use your location to show the closest recycling points.",
+    "prompt": "This site cannot reopen the browser’s permission prompt. You can allow location in your settings:",
+    "tryAgain": "Try again",
+    "enterAddress": "Enter an address",
+    "iosSafari": {
+      "step1": "Open iPhone Settings > Privacy & Security > Location Services. Turn it on, then set Safari Websites to While Using the App.",
+      "step2": "In Safari, tap the button on the left of the address bar (then ••• if you see it) > Website Settings > Location and select Allow.",
+      "step3": "Come back and reload this page."
+    },
+    "iosOther": {
+      "step1": "Open iPhone Settings > Privacy & Security > Location Services and turn it on.",
+      "step2": "Find this browser or app in the list and select While Using the App.",
+      "step3": "Come back and reload this page. If you opened it inside an app such as Instagram or Telegram, open it in Safari."
+    },
+    "android": {
+      "step1": "Turn on Location in your phone’s settings.",
+      "step2": "Tap the icon to the left of the address > Permissions > Location > Allow.",
+      "step3": "Reload this page."
+    },
+    "desktop": {
+      "step1": "Click the icon to the left of the address and allow location. In Safari: Safari > Settings > Websites > Location.",
+      "step2": "Also allow this browser in your computer’s location settings.",
+      "step3": "Reload this page."
+    }
   }
 }

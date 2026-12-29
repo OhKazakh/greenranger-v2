@@ -20,9 +20,9 @@ export function LocationCard({ location, distanceKm = null }: LocationCardProps)
   const weekdays = location.schedule?.weekdays;
 
   return (
-    <Card className="group relative transition-colors hover:bg-muted has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring">
+    <Card className="phone-press group relative transition-colors hover:bg-muted has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring">
       <CardContent className="flex h-full flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 text-[13px] md:text-xs font-medium text-muted-foreground">
           <span className="flex items-center gap-2">
             {/* Same shape and colour as the pin on the map */}
             <span
@@ -53,7 +53,7 @@ export function LocationCard({ location, distanceKm = null }: LocationCardProps)
           </Link>
         </h2>
 
-        <div className="space-y-1 text-xs text-muted-foreground">
+        <div className="space-y-1 text-[13px] md:text-xs text-muted-foreground">
           <p className="flex items-start gap-1.5">
             <MapPin className="mt-px h-3.5 w-3.5 shrink-0" />
             {location.address[lang]}

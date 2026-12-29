@@ -29,6 +29,7 @@ type Step =
   | { name: "done"; materials: MaterialType[]; bin: Bin };
 
 interface WhatIsThisProps {
+  hideTitle?: boolean;
   hasOrigin: boolean;
   target: NearbyLocation | null;
   onApply: (materials: MaterialType[]) => void;
@@ -38,9 +39,9 @@ interface WhatIsThisProps {
 }
 
 const chip =
-  "text-[12px] px-2.5 py-1.5 rounded-lg border border-border text-foreground hover:border-accent/50 hover:bg-muted transition-colors";
+  "phone-press min-h-11 md:min-h-0 text-sm md:text-[12px] md:leading-normal px-2.5 py-1.5 rounded-lg border border-border text-foreground hover:border-accent/50 hover:bg-muted transition-colors";
 
-export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onShow }: WhatIsThisProps) {
+export function WhatIsThis({ hideTitle = false, hasOrigin, target, onApply, onReset, onLocate, onShow }: WhatIsThisProps) {
   const { t, lang } = useLang();
   const seoul = useCity() === "seoul";
   const [step, setStep] = useState<Step>({ name: "idle" });
@@ -91,7 +92,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
   };
 
   const binAnswer = (bin: Bin) => (
-    <p className="text-[12px] text-muted-foreground">
+    <p className="text-[13px] md:text-[12px] text-muted-foreground">
       {t("classify.bin")}
       <span className="block text-[13px] font-semibold text-foreground">
         {t(seoul ? `seoul.bins.${bin}` : `bins.${bin}`)}
@@ -110,25 +111,25 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
 
   return (
     <div>
-      <p className="heading text-sm text-foreground mb-2">
+      {!hideTitle && <p className="heading text-sm text-foreground mb-2">
         {t("classify.title")}
-      </p>
+      </p>}
 
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
 
       {step.name === "idle" && (
         <>
-          <p className="text-[11.5px] text-muted-foreground leading-relaxed mb-2">{t("classify.hint")}</p>
+          <p className="text-[13px] md:text-[11.5px] text-muted-foreground leading-relaxed mb-2">{t("classify.hint")}</p>
           <button
             onClick={() => inputRef.current?.click()}
-            className="w-full flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-2 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+            className="phone-press min-h-11 md:min-h-0 w-full flex items-center justify-center gap-1.5 text-sm md:text-[12.5px] md:leading-normal font-medium px-2 py-2 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
           >
             <Camera className="w-4 h-4" />
             {t("classify.takePhoto")}
           </button>
-          <p className="text-[11px] text-muted-foreground mt-1.5">{t("classify.privacy")}</p>
+          <p className="text-[13px] md:text-[11px] text-muted-foreground mt-1.5">{t("classify.privacy")}</p>
           {earlier.length > 0 && (
-            <p className="text-[11px] text-muted-foreground mt-2">
+            <p className="text-[13px] md:text-[11px] text-muted-foreground mt-2">
               {t("classify.earlier")}{" "}
               {earlier.map((b) => t(seoul ? `seoul.bins.${b}` : `bins.${b}`)).join(" · ")}
             </p>
@@ -144,7 +145,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
           )}
           <div className="min-w-0 flex-1" aria-live="polite">
             {step.name === "working" && (
-              <p className="text-[12px] text-muted-foreground animate-pulse">
+              <p className="text-[13px] md:text-[12px] text-muted-foreground animate-pulse">
                 {step.modelReady ? t("classify.analyzing") : t("classify.loading")}
               </p>
             )}
@@ -154,17 +155,17 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
                 <p className="text-[13px] font-semibold text-foreground">
                   {t("classify.looksLike", { material: classLabel(step.decision.top.cls) })}
                 </p>
-                <p className="text-[11.5px] text-muted-foreground">{percent(step.decision.top.prob)}</p>
+                <p className="text-[13px] md:text-[11.5px] text-muted-foreground">{percent(step.decision.top.prob)}</p>
                 <button
                   onClick={() => setStep({ name: "pickMaterial" })}
-                  className="mt-1 text-[11px] text-muted-foreground underline hover:text-foreground"
+                  className="phone-press min-h-11 md:min-h-0 mt-1 text-sm md:text-[11px] md:leading-normal text-muted-foreground underline hover:text-foreground"
                 >
                   {t("classify.notRight")}
                 </button>
                 {materialsFor(step.decision.top.cls).length === 0 ? (
                   <div className="mt-2">
                     {binAnswer(binForClass(step.decision.top.cls))}
-                    {!seoul && <p className="text-[12px] text-foreground leading-relaxed mt-1">{t("classify.notAccepted")}</p>}
+                    {!seoul && <p className="text-[13px] md:text-[12px] text-foreground leading-relaxed mt-1">{t("classify.notAccepted")}</p>}
                   </div>
                 ) : (
                   <button
@@ -179,7 +180,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
 
             {step.name === "result" && step.decision.kind === "unsure" && (
               <>
-                <p className="text-[12.5px] font-semibold text-foreground">{t("classify.unsure")}</p>
+                <p className="text-[13px] md:text-[12.5px] font-semibold text-foreground">{t("classify.unsure")}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {step.decision.options.map(({ cls, prob }) => (
                     <button key={cls} onClick={() => chooseClass(cls)} className={chip}>
@@ -195,7 +196,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
 
             {step.name === "drink" && (
               <>
-                <p className="text-[12.5px] font-semibold text-foreground">{t("classify.drinkQuestion")}</p>
+                <p className="text-[13px] md:text-[12.5px] font-semibold text-foreground">{t("classify.drinkQuestion")}</p>
                 <div className="flex gap-1.5 mt-2">
                   <button onClick={() => finish(materialsFor(step.cls, true), binForClass(step.cls))} className={chip}>
                     {t("classify.yes")}
@@ -209,7 +210,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
 
             {step.name === "pickMaterial" && (
               <>
-                <p className="text-[12.5px] font-semibold text-foreground">{t("classify.pickMaterial")}</p>
+                <p className="text-[13px] md:text-[12.5px] font-semibold text-foreground">{t("classify.pickMaterial")}</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {ALL_MATERIALS.map((m) => (
                     <button key={m} onClick={() => finish([m], binForMaterial(m))} className={chip}>
@@ -221,7 +222,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
             )}
 
             {step.name === "done" && (
-              <div className="text-[12px] text-foreground leading-relaxed">
+              <div className="text-[13px] md:text-[12px] text-foreground leading-relaxed">
                 {binAnswer(step.bin)}
                 {step.materials.length === 0 ? (
                   !seoul && <p className="mt-1">{t("classify.notAccepted")}</p>
@@ -246,7 +247,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
                 )}
                 {step.materials.length > 0 && target && (
                   <div className="mt-2 rounded-lg border border-accent/50 bg-accent/10 p-2">
-                    <p className="text-[11px] text-muted-foreground">{t("classify.nearest")}</p>
+                    <p className="text-[13px] md:text-[11px] text-muted-foreground">{t("classify.nearest")}</p>
                     <p className="font-semibold">
                       {target.location.name[lang]} · {formatDistance(target.distanceKm, lang)}
                     </p>
@@ -269,7 +270,7 @@ export function WhatIsThis({ hasOrigin, target, onApply, onReset, onLocate, onSh
             {step.name !== "working" && (
               <button
                 onClick={reset}
-                className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground mt-2"
+                className="phone-press min-h-11 md:min-h-0 flex items-center gap-1 text-sm md:text-[11px] md:leading-normal text-muted-foreground hover:text-foreground mt-2"
               >
                 <RotateCcw className="w-3 h-3" />
                 {t("classify.another")}

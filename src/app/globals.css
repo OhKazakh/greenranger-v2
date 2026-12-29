@@ -131,6 +131,7 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
@@ -263,4 +264,44 @@
 /* Hide the close X on info windows — we use our own panel */
 .gm-style .gm-ui-hover-effect {
   display: none !important;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+
+.mobile-sheet {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateY(var(--drawer-swipe-movement-y, 0px));
+  transition: transform 350ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mobile-sheet[data-starting-style], .mobile-sheet[data-ending-style] {
+  transform: translateY(100%);
+}
+.mobile-sheet[data-swipe-dismiss] {
+  transition-duration: calc(350ms * var(--drawer-swipe-strength, 1));
+}
+.mobile-sheet-backdrop {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 350ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mobile-sheet-backdrop[data-starting-style], .mobile-sheet-backdrop[data-ending-style] {
+  opacity: 0;
+}
+.mobile-sheet[data-swiping], .mobile-sheet-backdrop[data-swiping] {
+  transition: none;
+}
+
+@layer utilities {
+  @media (width < 768px) {
+    .phone-press {
+      transition-property: scale, background-color, color, border-color, opacity;
+      transition-duration: 150ms;
+    }
+    .phone-press:active { scale: 0.97; }
+    .phone-stagger > * {
+      animation: fadeIn 220ms ease-out backwards;
+      animation-delay: calc(min(var(--row, 0), 5) * 35ms);
+    }
+  }
 }

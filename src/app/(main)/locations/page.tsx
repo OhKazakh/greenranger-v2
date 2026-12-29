@@ -12,7 +12,11 @@ import { useLang } from "@/context/LangContext";
 import { useCity } from "@/context/useCity";
 import { getLocations } from "@/lib/api";
 import { haversineKm } from "@/lib/geo";
-import { useFocusTrap } from "@/lib/useFocusTrap";
+import { MobileSheet } from "@/components/ui/mobile-sheet";
+import { Button } from "@/components/ui/button";
+import { LocationHelp } from "@/components/map/LocationHelp";
+import { locate, LocateError, type LocateReason } from "@/lib/locate";
+import { useIsPhone } from "@/lib/useIsPhone";
 import { cn } from "@/lib/utils";
 import type { Location, MaterialType, LocationCategory, LatLng } from "@/types";
 
@@ -50,6 +54,7 @@ function LocationsView() {
   const { t, lang } = useLang();
   const router = useRouter();
   const city = useCity();
+  const isPhone = useIsPhone();
 
   const [locations, setLocations] = useState<Location[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -59,6 +64,9 @@ function LocationsView() {
   const [selectedMaterials, setSelectedMaterials] = useState<MaterialType[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<LocationCategory | "all">("all");
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [locationHelpOpen, setLocationHelpOpen] = useState(false);
+  const [helpReason, setHelpReason] = useState<LocateReason>("denied");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [userPos, setUserPos] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState(false);
   const [shown, setShown] = useState(PAGE);
@@ -80,31 +88,37 @@ function LocationsView() {
 
   useEffect(() => { fetchLocations(); }, [fetchLocations]);
 
-  // Mobile filter sheet: trap focus, close on Escape, give focus back to its opener.
-  const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const closeSheet = useCallback(() => setMobileFilterOpen(false), []);
-  useFocusTrap(mobileFilterOpen, closeSheet, sheetRef, openerRef);
+  const filterVisible = useRef(false);
+  const helpAfterFilter = useRef(false);
+  useEffect(() => {
+    // Past phone width no sheet is mounted, so it never reports that it closed.
+    if (!isPhone) filterVisible.current = false;
+    else if (mobileFilterOpen) filterVisible.current = true;
+  }, [mobileFilterOpen, isPhone]);
 
-  // "Near me": toggle off if already active, otherwise geolocate
-  const handleNearMe = () => {
-    if (userPos) { setUserPos(null); return; }
-    if (!navigator.geolocation) {
-      toast.error(t("map.geoUnavailable"));
-      return;
-    }
+  const requestLocation = async () => {
+    if (locating) return;
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setUserPos({ lat: coords.latitude, lng: coords.longitude });
-        setLocating(false);
-      },
-      () => {
-        setLocating(false);
-        toast.error(t("map.geoError"));
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
+    try {
+      setUserPos(await locate());
+      setLocationHelpOpen(false);
+    } catch (error) {
+      setHelpReason(error instanceof LocateError ? error.reason : "unavailable");
+      if (locationHelpOpen) toast.error(t("map.geoError"));
+      if (isPhone && filterVisible.current) {
+        helpAfterFilter.current = true;
+        closeSheet();
+      } else setLocationHelpOpen(true);
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const handleNearMe = () => {
+    if (userPos) setUserPos(null);
+    else void requestLocation();
   };
 
   const filtered = useMemo(() => {
@@ -168,6 +182,7 @@ function LocationsView() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <Input
+                ref={searchRef}
                 placeholder={t("locations.search")}
                 aria-label={t("locations.search")}
                 value={search}
@@ -184,13 +199,13 @@ function LocationsView() {
                     setShowSuggestions(false);
                   }
                 }}
-                className={cn("h-full min-h-10 pl-9", search && "pr-11")}
+                className={cn("text-base md:text-sm h-full min-h-11 md:min-h-10 pl-9", search && "pr-11")}
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => { setSearch(""); setShowSuggestions(false); }}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center w-11 h-11 rounded text-muted-foreground hover:text-foreground"
+                  className="phone-press absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-center w-11 h-11 rounded text-muted-foreground hover:text-foreground"
                   aria-label={t("actions.clear")}
                 >
                   <X className="w-4 h-4" />
@@ -209,14 +224,14 @@ function LocationsView() {
                         if (blurTimer.current) clearTimeout(blurTimer.current);
                         goToLocation(loc.slug);
                       }}
-                      className="w-full text-left px-3 py-2 flex items-start gap-2 hover:bg-muted transition-colors"
+                      className="phone-press min-h-11 md:min-h-0 w-full text-left px-3 py-2 flex items-start gap-2 hover:bg-muted transition-colors"
                     >
                       <MapPin className="w-3.5 h-3.5 text-accent mt-0.5 shrink-0" />
                       <span className="min-w-0">
                         <span className="block text-sm font-medium text-foreground truncate">
                           {loc.name[lang]}
                         </span>
-                        <span className="block text-xs text-muted-foreground truncate">
+                        <span className="block text-[13px] md:text-xs text-muted-foreground truncate">
                           {loc.address[lang]}
                         </span>
                       </span>
@@ -230,7 +245,7 @@ function LocationsView() {
               onClick={handleNearMe}
               disabled={locating}
               className={cn(
-                "flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium shrink-0 transition-colors",
+                "phone-press min-h-11 md:min-h-0 flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium shrink-0 transition-colors",
                 userPos
                   ? "bg-accent/10 border-accent/30 text-accent"
                   : "bg-background border-border text-muted-foreground hover:text-foreground",
@@ -251,7 +266,7 @@ function LocationsView() {
               aria-label={t("map.filtersTitle")}
               aria-expanded={mobileFilterOpen}
               className={cn(
-                "md:hidden flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-sm font-medium shrink-0 transition-colors",
+                "phone-press min-h-11 md:hidden flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-sm font-medium shrink-0 transition-colors",
                 activeFilterCount > 0
                   ? "bg-accent/10 border-accent/30 text-accent"
                   : "bg-background text-muted-foreground hover:text-foreground"
@@ -277,7 +292,7 @@ function LocationsView() {
               <p className="text-muted-foreground mb-3">{t("locations.loadError")}</p>
               <button
                 onClick={load}
-                className="text-sm text-accent hover:underline font-medium"
+                className="phone-press min-h-11 md:min-h-0 text-sm text-accent hover:underline font-medium"
               >
                 {t("common.retry")}
               </button>
@@ -300,7 +315,7 @@ function LocationsView() {
           {filtered.length > shown && (
             <button
               onClick={() => setShown(shown + PAGE)}
-              className="mx-auto mt-6 block rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
+              className="phone-press min-h-11 md:min-h-0 mx-auto mt-6 block rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
             >
               {t("locations.showMore", { count: filtered.length - shown })}
             </button>
@@ -308,39 +323,35 @@ function LocationsView() {
         </div>
       </div>
 
-      {mobileFilterOpen && (
-        <>
-          <div
-            className="md:hidden fixed inset-0 z-40 bg-black/40 backdrop-fade-in"
-            onClick={() => setMobileFilterOpen(false)}
-          />
-          <div
-            ref={sheetRef}
-            role="dialog"
-            aria-label={t("map.filtersTitle")}
-            className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl border-t border-border max-h-[80vh] overflow-y-auto overscroll-contain slide-up"
-          >
-            <div className="flex items-center justify-between px-4 pt-4 pb-2">
-              <h2 className="heading text-sm font-bold">{t("map.filtersTitle")}</h2>
-              <button
-                onClick={() => setMobileFilterOpen(false)}
-                aria-label={t("common.close")}
-                className="flex items-center justify-center w-11 h-11 -m-2"
-              >
-                <X className="w-4 h-4 text-muted-foreground" />
-              </button>
-            </div>
-            <div className="px-4 pb-10">
-              <FilterPanel
-                selectedMaterials={selectedMaterials}
-                selectedCategory={selectedCategory}
-                onMaterialsChange={setSelectedMaterials}
-                onCategoryChange={setSelectedCategory}
-              />
-            </div>
-          </div>
-        </>
-      )}
+      {!locationHelpOpen && <MobileSheet
+        open={mobileFilterOpen}
+        onClose={closeSheet}
+        title={t("map.filtersTitle")}
+        finalFocus={openerRef}
+        onOpenChangeComplete={(open) => {
+          filterVisible.current = open;
+          if (!open && helpAfterFilter.current) {
+            helpAfterFilter.current = false;
+            setLocationHelpOpen(true);
+          }
+        }}
+        footer={<Button onClick={closeSheet} className="phone-press min-h-12 w-full text-sm">{t("map.showPoints", { count: filtered.length })}</Button>}
+      >
+        <FilterPanel
+          selectedMaterials={selectedMaterials}
+          selectedCategory={selectedCategory}
+          onMaterialsChange={setSelectedMaterials}
+          onCategoryChange={setSelectedCategory}
+        />
+      </MobileSheet>}
+      <LocationHelp
+        open={locationHelpOpen}
+        reason={helpReason}
+        onClose={() => setLocationHelpOpen(false)}
+        locating={locating}
+        onRetry={requestLocation}
+        onEnterAddress={() => requestAnimationFrame(() => searchRef.current?.focus())}
+      />
     </div>
   );
 }

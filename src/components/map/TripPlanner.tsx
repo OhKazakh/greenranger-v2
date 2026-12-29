@@ -40,13 +40,13 @@ export function TripPlanner({ origin, locations, onLocate }: { origin: LatLng | 
   );
   const toggle = (m: MaterialType) =>
     setPicked((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]));
-  const chip = "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors";
+  const chip = "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors max-md:min-h-11 max-md:px-4 max-md:text-sm";
 
   return (
-    <div className="rounded-xl border border-border p-3 text-sm">
+    <div className="rounded-xl border border-border p-3 text-sm max-md:mt-4">
       <button
         type="button"
-        className="flex w-full items-center gap-2 font-semibold"
+        className="flex w-full items-center gap-2 font-semibold max-md:min-h-11"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
@@ -102,7 +102,7 @@ export function TripPlanner({ origin, locations, onLocate }: { origin: LatLng | 
                   href={tripUrl(origin!, trip.stops)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn(chip, "inline-block border-accent bg-accent/10")}
+                  className={cn(chip, "inline-flex items-center border-accent bg-accent/10")}
                 >
                   {t("trip.open")} · {formatDistance(trip.totalKm, lang)}
                 </a>

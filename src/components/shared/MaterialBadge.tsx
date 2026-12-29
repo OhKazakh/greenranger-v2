@@ -9,7 +9,7 @@ export function MaterialBadge({ material }: { material: MaterialType }) {
   if (!meta) return null;
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[13px] md:text-xs font-medium text-foreground">
       <MaterialIcon material={material} size={12} />
       {meta.label[lang]}
     </span>

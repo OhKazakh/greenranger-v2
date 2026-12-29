@@ -22,7 +22,7 @@ export function CitySwitcher() {
       value={city}
       onChange={(e) => change(e.target.value as City)}
       aria-label={t("city.label")}
-      className="h-8 rounded-lg bg-muted px-2 text-xs font-semibold text-foreground"
+      className="phone-press h-11 md:h-8 rounded-lg bg-muted px-2 text-base md:text-xs font-semibold text-foreground"
     >
       {CITY_IDS.map((id) => (
         <option key={id} value={id}>
